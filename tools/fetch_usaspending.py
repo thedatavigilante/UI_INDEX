@@ -73,7 +73,7 @@ def _get(endpoint: str, retries: int = 3) -> dict | None:
     return None
 
 
-def fetch_spending_by_state_program(state_fips: str, cfda: str, fiscal_year: int) -> float | None:
+def fetch_spending_by_state_program(state_code: str, cfda: str, fiscal_year: int) -> float | None:
     """
     Fetch total federal spending for a CFDA program in a state for a fiscal year.
     Uses /api/v2/search/spending_by_award/ with aggregation.
@@ -84,24 +84,25 @@ def fetch_spending_by_state_program(state_fips: str, cfda: str, fiscal_year: int
             "time_period": [{"start_date": f"{fiscal_year-1}-10-01", "end_date": f"{fiscal_year}-09-30"}],
             "award_type_codes": ["02", "03", "04", "05"],  # Grants
             "program_numbers": [cfda],
-            "place_of_performance_locations": [{"country": "USA", "state": state_fips}],
+            "place_of_performance_locations": [{"country": "USA", "state": state_code}],  # postal code, e.g. "MD"
         },
         "fields": ["Award Amount"],
         "limit": 1,
         "page": 1,
     }
     # Use spending_by_category for aggregated totals
+    # The category is part of the path in the current API; the old
+    # /search/spending_by_category/ (category in body) now returns 404.
     agg_payload = {
         "filters": payload["filters"],
-        "category": "cfda",
         "limit": 10,
         "page": 1,
     }
-    result = _post("/search/spending_by_category/", agg_payload)
+    result = _post("/search/spending_by_category/cfda/", agg_payload)
     if result and "results" in result:
         for item in result["results"]:
             if item.get("code") == cfda:
-                return item.get("obligated_amount")
+                return item.get("amount", item.get("obligated_amount"))
 
     # Fallback: total spending endpoint
     total_payload = {
@@ -141,7 +142,7 @@ def main():
             spending[state][fy] = {}
             for cfda, prog_name in PROGRAMS.items():
                 print(f"  {state} FY{fy} CFDA {cfda} ({prog_name})...")
-                amount = fetch_spending_by_state_program(fips, cfda, fy)
+                amount = fetch_spending_by_state_program(state, cfda, fy)
                 spending[state][fy][cfda] = {
                     "program": prog_name,
                     "obligated_amount": amount,

@@ -41,7 +41,7 @@ AREA_CODES = {
 
 # The two historical anchor years + the most recent full QCEW year as proxy for 2026
 ANCHOR_YEARS = [2010, 2018]
-CURRENT_QCEW_YEAR = 2023  # Latest complete annual QCEW data
+CURRENT_QCEW_YEAR = 2025  # Latest complete annual QCEW data (2025 annual published Sept 2026)
 
 # Map CSV "Year" values to the QCEW year to fetch (2026 row uses 2023 data)
 FETCH_YEAR_MAP = {2010: 2010, 2018: 2018, 2026: CURRENT_QCEW_YEAR}
@@ -69,25 +69,28 @@ def _fetch_url(url: str, retries: int = 3) -> dict | None:
 
 def fetch_qcew_avg_annual_wage(area_code: str, year: int) -> float | None:
     """
-    Fetch average annual pay from BLS QCEW Open Data API.
-    URL format documented at: https://www.bls.gov/cew/downloadable-data.htm
+    Fetch average annual pay from the BLS QCEW Open Data CSV slice.
+    URL format: https://data.bls.gov/cew/data/api/{YEAR}/a/area/{AREA}.csv
+    (documented at https://www.bls.gov/cew/additional-resources/open-data/csv-data-slices.htm).
+    Uses the all-ownership, all-industry total row (own_code 0, industry_code 10).
     Returns float (dollars) or None on failure.
     """
-    url = (
-        f"https://data.bls.gov/cew/data/api/{year}/a/area/{area_code}"
-        f"/super_sector/10/industry/10/size/0/ownership/0.json"
-    )
-    data = _fetch_url(url)
-    if not data:
+    url = f"https://data.bls.gov/cew/data/api/{year}/a/area/{area_code}.csv"
+    try:
+        req = urllib.request.Request(
+            url, headers={"User-Agent": "UI-Index-BLS-Fetcher/1.0 (github.com/thedatavigilante/UI_INDEX)"}
+        )
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            text = resp.read().decode("utf-8")
+    except Exception as e:
+        print(f"    QCEW {year} {area_code}: {e}")
         return None
-    records = data.get("data", [])
-    for rec in records:
-        pay = rec.get("avg_annual_pay")
-        if pay:
+    for rec in csv.DictReader(text.splitlines()):
+        if rec.get("own_code") == "0" and rec.get("industry_code") == "10":
             try:
-                return float(pay)
-            except (TypeError, ValueError):
-                pass
+                return float(rec["avg_annual_pay"])
+            except (KeyError, TypeError, ValueError):
+                return None
     return None
 
 
