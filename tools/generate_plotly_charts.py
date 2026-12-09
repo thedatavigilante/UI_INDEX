@@ -50,10 +50,62 @@ LAYOUT_BASE = dict(
 )
 
 
+# Axis titles every chart must carry (gap analysis R2). Keyed by file name;
+# applied in _save only where the figure code left an axis untitled.
+DEFAULT_AXIS_TITLES = {
+    "fig04_housing": ("Year", "Dollars per week"),
+    "fig05_employer_per_emp": ("Jurisdiction", None),
+    "fig06_employer_aggregate": ("Jurisdiction", None),
+    "fig07_wage_base": ("Jurisdiction", None),
+    "fig08_rvi": ("Jurisdiction", None),
+    "fig11_fec_totals": (None, "UI committee member"),
+    "fig12_fec_biz_labor": ("UI committee member", None),
+    "fig13_fec_mix": (None, "UI committee member"),
+    "fig14_expense_matrix": (None, "Jurisdiction and household"),
+}
+
+
+def _ensure_axis_titles(fig: go.Figure, name: str) -> list[str]:
+    """Fill untitled x/y axes from DEFAULT_AXIS_TITLES; return any still missing."""
+    want_x, want_y = DEFAULT_AXIS_TITLES.get(name, (None, None))
+    missing = []
+    for key in list(fig.layout):
+        if not (key.startswith("xaxis") or key.startswith("yaxis")):
+            continue
+        ax = fig.layout[key]
+        if ax.visible is False or (ax.title and ax.title.text):
+            continue
+        want = want_x if key.startswith("xaxis") else want_y
+        if want:
+            ax.title.text = want
+        else:
+            missing.append(key)
+    return missing
+
+
 def _save(fig: go.Figure, name: str, title: str):
-    fig.update_layout(title=dict(text=title, font=dict(color=LIME, size=16, family="monospace")))
+    missing = _ensure_axis_titles(fig, name)
+    if missing:
+        print(f"  ⚠️  {name}: untitled axes {missing}")
+    fig.update_layout(
+        title=dict(text=title, font=dict(color=LIME, size=15, family="monospace"),
+                   x=0.01, xanchor="left"),
+        autosize=True,
+        # Legend under the plot, one row that wraps: never covers data on a phone
+        legend=dict(orientation="h", yanchor="top", y=-0.22, xanchor="left", x=0,
+                    bgcolor=BG2, bordercolor=GRID),
+        margin=dict(l=10, r=10, t=70, b=10),
+        hoverlabel=dict(font=dict(family="monospace")),
+    )
+    fig.update_xaxes(automargin=True, title_standoff=8)
+    fig.update_yaxes(automargin=True, title_standoff=8)
     path = OUT_DIR / f"{name}.html"
-    fig.write_html(str(path), include_plotlyjs="cdn", full_html=True)
+    fig.write_html(
+        str(path), include_plotlyjs="cdn", full_html=True,
+        default_width="100%", default_height="100%",
+        config={"responsive": True, "displaylogo": False,
+                "modeBarButtonsToRemove": ["lasso2d", "select2d"]},
+    )
     print(f"  ✅ {path.name}")
 
 
@@ -151,7 +203,9 @@ def fig_employer_gap():
         print(f"  ⚠️  {path} not found — skipping employer gap charts")
         return
     with open(path) as f:
-        gaps = json.load(f)
+        raw = json.load(f)
+    # Since the Nov 2026 refresh the file is {"_metadata": ..., "data": [...]}
+    gaps = raw.get("data", raw) if isinstance(raw, dict) else raw
 
     states = [g["state"] for g in gaps]
     colors = [{"MD": BLUE, "VA": GREEN, "DC": GOLD}[s] for s in states]
@@ -165,7 +219,7 @@ def fig_employer_gap():
         textposition="outside", textfont=dict(color=FG),
     ))
     fig.update_layout(**LAYOUT_BASE)
-    fig.update_yaxes(title_text="Gap ($/employee/year)", tickprefix="$")
+    fig.update_yaxes(title_text="Per-employee gap ($ per year)", tickprefix="$")
     _save(fig, "fig05_employer_per_emp", "Per-Employee Employer Contribution Gap")
 
     # Fig 06: aggregate gap
@@ -177,7 +231,7 @@ def fig_employer_gap():
         textposition="outside", textfont=dict(color=FG),
     ))
     fig2.update_layout(**LAYOUT_BASE)
-    fig2.update_yaxes(title_text="Aggregate Gap ($M/year)")
+    fig2.update_yaxes(title_text="Aggregate gap ($ millions per year)", tickprefix="$", ticksuffix="M")
     _save(fig2, "fig06_employer_aggregate", "Aggregate Employer Contribution Gap ($M/year)")
 
 
@@ -224,7 +278,8 @@ def fig07_wage_base():
         print(f"  ⚠️  {path} not found — skipping fig07")
         return
     with open(path) as f:
-        gaps = json.load(f)
+        raw = json.load(f)
+    gaps = raw.get("data", raw) if isinstance(raw, dict) else raw
 
     states   = [g["state"] for g in gaps]
     statutory = [g["statutory_wage_base"] for g in gaps]

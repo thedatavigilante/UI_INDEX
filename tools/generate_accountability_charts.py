@@ -6,6 +6,7 @@ import json
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+import chart_style  # noqa: F401,E402  (legibility floor for every saved figure)
 import matplotlib.patches as mpatches
 from pathlib import Path
 
@@ -75,24 +76,31 @@ for d in scatter_data:
                edgecolors=BG, linewidths=1.2,
                alpha=0.85, zorder=4)
 
-    # Annotate only notable outliers
-    if d["income"] > 140000 or d["income"] < 65000 or d["gap"] > 120:
-        ax.annotate(
-            f"  {d['name'].split()[-1]}\n  ({d['state']})",
-            (d["income"] / 1000, d["gap"]),
-            fontsize=7, color=col, fontfamily="monospace",
-            xytext=(4, 0), textcoords="offset points",
-        )
+
+# Name only the lowest- and highest-income member in each state, alternating
+# above/below the dot, so names never stack on top of each other.
+for state in {d["state"] for d in scatter_data}:
+    pts = sorted((d for d in scatter_data if d["state"] == state), key=lambda d: d["income"])
+    for k, d in enumerate({id(p): p for p in (pts[0], pts[-1])}.values()):
+        col = STATE_COLORS.get(d["state"], MUTED)
+        ax.annotate(f"{d['name'].split()[-1]} ({d['state']})",
+                    (d["income"] / 1000, d["gap"]),
+                    xytext=(0, 12 if k == 0 else -16), textcoords="offset points",
+                    ha="center", fontsize=7, color=col, fontfamily="monospace")
 
 # State-level gap lines
 for state, gap in per_emp_gap.items():
     ax.axhline(gap, color=STATE_COLORS[state], linewidth=0.8,
                linestyle=":", alpha=0.4)
-    ax.text(55, gap + 1.5, f"{state}: ${gap:.0f}/worker/yr",
+    ax.text(1.0, gap, f" {state}: ${gap:.0f}/worker/yr",
+            transform=ax.get_yaxis_transform(), ha="left", va="center",
             color=STATE_COLORS[state], fontsize=7.5, fontfamily="monospace")
 
-ax.set_xlabel("Constituent Median Household Income ($K, ACS 2022)", color=MUTED, fontsize=10)
-ax.set_ylabel("Per-Employee Trust Fund Gap ($/worker/year, 2026)", color=MUTED, fontsize=10)
+ax.set_xlabel("Constituent median household income ($ thousands, ACS 2022)", color=MUTED, fontsize=10)
+ax.set_ylabel("Per-employee trust fund gap ($ per worker per year, 2026)", color=MUTED, fontsize=10)
+ax.margins(x=0.08, y=0.15)
+ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"${v:,.0f}K"))
+ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"${v:,.0f}"))
 ax.tick_params(colors=MUTED, labelsize=9, length=0)
 ax.spines[:].set_color(GRID)
 ax.grid(color=GRID, linewidth=0.5, linestyle="--", alpha=0.5)
@@ -113,9 +121,9 @@ legend_items = [
                markersize=8, label="Senator"),
 ]
 ax.legend(handles=legend_items, facecolor=BG2, edgecolor=GRID,
-          labelcolor=FG, fontsize=8.5, loc="upper right")
+          labelcolor=FG, fontsize=8.5, loc="center right")
 
-ax.text(0.5, -0.1,
+ax.text(0.5, -0.16,
         "Gap = per-employee annual shortfall from frozen taxable wage base (2026). "
         "Income = district median HHI (Census ACS 2022 5-year).\n"
         "Note: Senators use statewide median income. "

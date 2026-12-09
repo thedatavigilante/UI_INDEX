@@ -21,6 +21,7 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import chart_style  # noqa: F401,E402  (legibility floor for every saved figure)
 import matplotlib.patches as mpatches
 import numpy as np
 
@@ -124,7 +125,8 @@ def make_figure(data: dict[str, dict[int, dict]]):
     colors_bai    = [CRIMSON, GOLD, LIME]     # per jurisdiction
     colors_col    = ["#8B0000", "#B8860B", "#006400"]  # darker versions for COL-BAI
 
-    fig, axes = plt.subplots(1, 3, figsize=(15, 5.5))
+    # Stacked vertically (tall layout) so it reads on a phone and each panel gets full width.
+    fig, axes = plt.subplots(3, 1, figsize=(10, 15))
     fig.patch.set_facecolor(BG)
 
     # ── Panel A: BAI vs COL-BAI (2026 only) ──────────────────────────────────
@@ -145,24 +147,25 @@ def make_figure(data: dict[str, dict[int, dict]]):
                 fontsize=7.5, color=FG, fontweight="bold")
 
     ax.axhline(1.0, color=GREEN, linewidth=1.2, linestyle="--", alpha=0.8)
-    ax.text(2.6, 1.015, "threshold", color=GREEN, fontsize=7, alpha=0.8)
+    ax.text(-0.45, 1.015, "1.0 = benefit covers the cost", color=GREEN, fontsize=7, alpha=0.9, va="bottom")
     ax.set_xticks(x)
     ax.set_xticklabels([short[j] for j in jurisdictions], fontsize=9)
     ax.set_ylabel("Index (1.0 = benefit covers cost)", fontsize=8, color=MUTED)
-    ax.set_ylim(0, 1.25)
+    ax.set_xlabel("Jurisdiction", fontsize=8, color=MUTED)
+    ax.set_ylim(0, 1.35)
 
     # Legend
     legend_handles = [
-        mpatches.Patch(color=CRIMSON, alpha=0.85, label="BAI (housing only)"),
-        mpatches.Patch(color="#8B0000", alpha=0.85, label="COL-BAI (full basket, BEA RPP)"),
+        mpatches.Patch(color="#bbbbbb", alpha=0.85, label="Left bar, bright: BAI (housing only)"),
+        mpatches.Patch(color="#555555", alpha=0.85, label="Right bar, dark: COL-BAI (full basket, BEA RPP)"),
     ]
-    ax.legend(handles=legend_handles, fontsize=7, loc="upper right",
+    ax.legend(handles=legend_handles, fontsize=7, loc="upper right", ncol=2,
               facecolor=BG2, edgecolor=GRID, labelcolor=FG)
 
     ax.text(0, -0.18,
         "BAI = Max WBA ÷ Weekly Housing  |  COL-BAI = Max WBA ÷ (Weekly Housing × BEA RPP/100)\n"
         "Source: BEA Regional Price Parities 2022; DOL/State benefit schedules; HUD FMR",
-        transform=ax.transAxes, color="#555555", fontsize=7, va="top")
+        transform=ax.transAxes, color=MUTED, fontsize=7, va="top")
 
     # ── Panel B: Living Wage Gap (all years) ──────────────────────────────────
     ax = axes[1]
@@ -181,38 +184,48 @@ def make_figure(data: dict[str, dict[int, dict]]):
 
     ax.set_xticks(x)
     ax.set_xticklabels([str(y) for y in years], fontsize=9)
-    ax.set_ylabel("$/week below survival floor", fontsize=8, color=MUTED)
-    ax.legend(fontsize=8, facecolor=BG2, edgecolor=GRID, labelcolor=FG)
+    ax.set_ylabel("$ per week below survival floor", fontsize=8, color=MUTED)
+    ax.set_xlabel("Year", fontsize=8, color=MUTED)
+    ax.set_ylim(0, ax.get_ylim()[1] * 1.12)
+    ax.legend(fontsize=8, facecolor=BG2, edgecolor=GRID, labelcolor=FG, loc="upper left")
 
     ax.text(0, -0.18,
         "Living Wage Gap = MIT Living Wage (1 adult, weekly) − Max Weekly Benefit\n"
         "Source: MIT Living Wage Calculator (livingwage.mit.edu); DOL/State schedules",
-        transform=ax.transAxes, color="#555555", fontsize=7, va="top")
+        transform=ax.transAxes, color=MUTED, fontsize=7, va="top")
 
     # ── Panel C: Coverage trend (all three years) ─────────────────────────────
     ax = axes[2]
     _style_ax(ax, "C — Living Wage Coverage Trend (% of survival floor)")
 
+    from chart_style import spread_positions
+    series = []
     for jur, cc in zip(jurisdictions, colors_bai):
         coverage = [data.get(jur, {}).get(yr, {}).get("coverage", 0) for yr in years]
         ax.plot(years, coverage, color=cc, marker="o", linewidth=2,
                 markersize=6, label=short[jur])
-        for yr, val in zip(years, coverage):
-            ax.text(yr, val + 1.5, f"{val:.0f}%", ha="center", va="bottom",
-                    fontsize=7.5, color=FG)
+        series.append((coverage, cc, short[jur]))
+    # Label each year's values beside the points, spread so close values don't collide
+    for k, yr in enumerate(years):
+        vals = [c[k] for c, _, _ in series]
+        for (cov, cc, _), yl in zip(series, spread_positions(vals, min_gap=7)):
+            ax.annotate(f"{cov[k]:.0f}%", xy=(yr, cov[k]), xytext=(yr + 0.5, yl),
+                        textcoords="data", va="center", fontsize=7.5, color=cc)
+    ax.set_xlim(years[0] - 1, years[-1] + 2.5)
 
     ax.axhline(100, color=GREEN, linewidth=1, linestyle="--", alpha=0.6)
-    ax.text(2019, 101.5, "100% = covers survival", color=GREEN, fontsize=7, alpha=0.7)
+    ax.text(years[0] - 0.8, 101.5, "100% = benefit covers the survival floor", color=GREEN, fontsize=7, alpha=0.9)
     ax.set_xticks(years)
     ax.set_xticklabels([str(y) for y in years])
     ax.set_ylabel("% of MIT Living Wage covered", fontsize=8, color=MUTED)
-    ax.set_ylim(0, 115)
-    ax.legend(fontsize=8, facecolor=BG2, edgecolor=GRID, labelcolor=FG)
+    ax.set_xlabel("Year", fontsize=8, color=MUTED)
+    ax.set_ylim(20, 112)
+    ax.legend(fontsize=8, facecolor=BG2, edgecolor=GRID, labelcolor=FG, loc="lower left")
 
     ax.text(0, -0.18,
         "Coverage = (Max WBA / MIT Living Wage Weekly) × 100\n"
         "MIT Living Wage: 2010/2018 retrospective estimates; 2024 published values",
-        transform=ax.transAxes, color="#555555", fontsize=7, va="top")
+        transform=ax.transAxes, color=MUTED, fontsize=7, va="top")
 
     # ── Overall title ─────────────────────────────────────────────────────────
     fig.suptitle(
@@ -230,6 +243,7 @@ def make_figure(data: dict[str, dict[int, dict]]):
     )
 
     plt.tight_layout(rect=[0, 0.04, 1, 0.98])
+    fig.subplots_adjust(hspace=0.55)
     OUT_PATH.parent.mkdir(exist_ok=True)
     plt.savefig(OUT_PATH, facecolor=BG, bbox_inches="tight", dpi=150)
     plt.close()

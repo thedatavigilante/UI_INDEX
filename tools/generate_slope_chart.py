@@ -7,6 +7,7 @@ import json
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+import chart_style  # noqa: F401,E402  (legibility floor for every saved figure)
 import matplotlib.patheffects as pe
 from pathlib import Path
 
@@ -59,12 +60,13 @@ ax.set_facecolor(BG2)
 
 # Reference line at 50%
 ax.axhline(50, color=CRIMSON, linewidth=1.2, linestyle="--", alpha=0.6, zorder=1)
-ax.text(2026.2, 50.8, "50% reference\n(half of survival costs covered)",
-        color=CRIMSON, fontsize=8, va="bottom", fontfamily="monospace", alpha=0.85)
+ax.text(2006.3, 49.2, "50% = half of survival costs covered",
+        color=CRIMSON, fontsize=8, va="top", fontfamily="monospace", alpha=0.9)
 
 # Reference line at 100%
 ax.axhline(100, color=GRID, linewidth=0.8, linestyle=":", alpha=0.5, zorder=1)
 
+mids = []
 for juri, ydata in data.items():
     col  = JURI_COLORS[juri]
     abbr = JURI_SHORT[juri]
@@ -89,9 +91,14 @@ for juri, ydata in data.items():
             ha="left", va="center", color=col,
             fontsize=10, fontweight="bold", fontfamily="monospace")
 
-    # Middle annotation (2018)
-    ax.text(2018, ys[1] + 1.8, f"{ys[1]:.1f}%",
-            ha="center", va="bottom", color=col, fontsize=8.5, fontfamily="monospace")
+    mids.append((ys[1], col))
+
+# Middle labels (2018), to the left of the points and spread so they never collide
+from chart_style import spread_positions
+for (yv, col), yl in zip(mids, spread_positions([m[0] for m in mids], min_gap=2.6)):
+    ax.text(2017.4, yl, f"{yv:.1f}%", ha="right", va="center", color=col,
+            fontsize=8.5, fontfamily="monospace",
+            bbox=dict(boxstyle="round,pad=0.15", facecolor=BG2, edgecolor="none", alpha=0.85))
 
 # Formatting
 ax.set_xlim(2006, 2030)
@@ -108,9 +115,10 @@ ax.set_title(
     "Living Wage Coverage Collapse — 2010 / 2018 / 2026",
     color=LIME, fontsize=14, fontweight="bold", fontfamily="monospace", pad=14
 )
-ax.set_ylabel("UI Max Benefit as % of MIT Living Wage", color=MUTED, fontsize=10)
+ax.set_ylabel("UI max benefit as % of MIT living wage", color=MUTED, fontsize=10)
+ax.set_xlabel("Year", color=MUTED, fontsize=10)
 
-ax.text(0.5, -0.08,
+ax.text(0.5, -0.14,
         "Sources: MIT Living Wage Calculator 2024 · DOL State Benefit Schedules · col_bai_results.json",
         transform=ax.transAxes, ha="center", fontsize=7.5, color=MUTED, fontfamily="monospace")
 

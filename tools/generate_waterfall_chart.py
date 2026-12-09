@@ -7,6 +7,7 @@ import json
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+import chart_style  # noqa: F401,E402  (legibility floor for every saved figure)
 import matplotlib.patches as mpatches
 import numpy as np
 from pathlib import Path
@@ -126,9 +127,16 @@ for ax, (juri_full, abbr, jcolor) in zip(axes, JURISDICTIONS):
             color=final_color, fontfamily="monospace",
             bbox=dict(boxstyle="round", facecolor=BG2, edgecolor=final_color, alpha=0.9))
 
+    lo, hi = ax.get_ylim()
+    ax.set_ylim(lo, hi + (hi - lo) * 0.22)  # headroom: value labels and callout boxes sit above the bars
     ax.set_xticks(list(x_pos))
-    ax.set_xticklabels(steps, color=FG, fontsize=8.5, fontfamily="monospace")
-    ax.set_ylabel("Weekly Dollars ($)" if abbr == "DC" else "", color=MUTED, fontsize=9)
+    # Short, wrapped category names: six bars per panel leave ~1 in per label
+    short_steps = [st.replace("UI Max\nBenefit", "UI\nbenefit").replace("Transportation", "Trans-\nport").replace("Healthcare", "Health\ncare")
+                   for st in steps]
+    ax.set_xticklabels(short_steps, color=FG, fontsize=8.5, fontfamily="monospace")
+    ax.set_ylabel("Dollars per week" if abbr == "DC" else "", color=MUTED, fontsize=9)
+    ax.set_xlabel("Weekly budget step", color=MUTED, fontsize=9)
+    ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"${v:,.0f}"))
     ax.tick_params(colors=MUTED, labelsize=8.5, length=0)
     ax.spines[:].set_color(GRID)
     ax.grid(color=GRID, linewidth=0.5, linestyle="--", alpha=0.4, axis="y")
@@ -153,11 +161,11 @@ legend_patches = [
     mpatches.Patch(color=BLUE,    alpha=0.82, label="Healthcare"),
     mpatches.Patch(color=MUTED,   alpha=0.82, label="Other necessities"),
 ]
-fig.legend(handles=legend_patches, loc="lower center", ncol=6,
+fig.legend(handles=legend_patches, loc="lower center",
            facecolor=BG2, edgecolor=GRID, labelcolor=FG, fontsize=8.5,
-           bbox_to_anchor=(0.5, -0.06))
+           bbox_to_anchor=(0.5, -0.12), ncol=3)
 
-fig.text(0.5, -0.12,
+fig.text(0.5, -0.22,
          "Source: MIT Living Wage Calculator 2024 (1 adult, no children) · DOL UI Benefit Schedules · col_bai_results.json\n"
          "Expense categories reflect 2024 MIT Living Wage methodology; childcare excluded (1-adult baseline).",
          ha="center", fontsize=7.5, color=MUTED, fontfamily="monospace")

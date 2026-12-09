@@ -7,6 +7,7 @@ import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+import chart_style  # noqa: F401,E402  (legibility floor for every saved figure)
 import matplotlib.gridspec as gridspec
 from pathlib import Path
 import math
@@ -158,12 +159,13 @@ ax_r.plot(angles, [0.5] * len(angles), color=CRIMSON, linewidth=1.0,
 
 ax_r.set_title("Multi-Index Severity Radar — 2026 vs. 2010 Ghost",
                color=LIME, fontsize=13, fontweight="bold",
-               fontfamily="monospace", pad=22)
+               fontfamily="monospace", pad=30)
 
-legend = ax_r.legend(loc="upper right", bbox_to_anchor=(1.38, 1.12),
+# Legend under the radar (3 columns) so it never covers the title or the axis labels
+legend = ax_r.legend(loc="upper center", bbox_to_anchor=(0.5, -0.06), ncol=3,
                      facecolor=BG2, edgecolor=GRID, labelcolor=FG, fontsize=8.5)
 
-fig_r.text(0.5, 0.02,
+fig_r.text(0.5, -0.16,
            "Axes normalized to comparative range. Larger polygon = stronger performance.\n"
            "BAI: housing-only adequacy · COL-BAI: full-basket adjusted · WBI: taxable wage base % · "
            "LW Coverage: UI vs. MIT Living Wage · SUI: effective employer rate",
@@ -196,7 +198,9 @@ for ri, abbr in enumerate(JURIS):
         ax = fig_sm.add_subplot(outer[ri, ci])
         ax.set_facecolor(BG2)
 
-        names  = [m[0] for m in METRICS_SM]
+        # Two-line tick labels so neighbouring metric names never run together
+        names  = [m[0].replace("LW ", "LW\n").replace("COL-", "COL-\n").replace(" $", "\n$")
+                  for m in METRICS_SM]
         values = []
         thresholds = []
         bar_cols = []

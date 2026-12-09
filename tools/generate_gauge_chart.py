@@ -8,6 +8,7 @@ import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+import chart_style  # noqa: F401,E402  (legibility floor for every saved figure)
 import matplotlib.patches as mpatches
 from pathlib import Path
 import math
@@ -58,7 +59,7 @@ def draw_gauge(ax, bai_val, col_bai_val, abbr, jcolor):
     ax.set_facecolor(BG2)
     ax.set_aspect("equal")
     ax.set_xlim(-1.35, 1.35)
-    ax.set_ylim(-0.25, 1.25)
+    ax.set_ylim(-0.62, 1.25)  # room under the hub for value labels and the status badge
     ax.axis("off")
 
     # Color zones: red = 0.5–1.0, gold = 1.0–1.2, green = 1.2–1.6
@@ -88,7 +89,7 @@ def draw_gauge(ax, bai_val, col_bai_val, abbr, jcolor):
             [0.82 * math.sin(ang_thresh), 1.12 * math.sin(ang_thresh)],
             color=FG, linewidth=2.5, zorder=5)
     ax.text(1.22 * math.cos(ang_thresh), 1.22 * math.sin(ang_thresh) + 0.04,
-            "1.0\nthreshold", ha="center", va="bottom", fontsize=7,
+            "1.0", ha="center", va="bottom", fontsize=7,
             color=FG, fontfamily="monospace")
 
     # Tick marks at GAUGE_MIN, 0.75, 1.0, 1.25, GAUGE_MAX
@@ -123,10 +124,10 @@ def draw_gauge(ax, bai_val, col_bai_val, abbr, jcolor):
 
     # Value labels
     is_bad = bai_val < THRESHOLD
-    ax.text(0, -0.12, f"BAI: {bai_val:.3f}",
+    ax.text(0, -0.10, f"BAI: {bai_val:.3f}",
             ha="center", va="top", fontsize=11, fontweight="bold",
             color=CRIMSON if is_bad else GREEN, fontfamily="monospace")
-    ax.text(0, -0.21, f"COL-BAI: {col_bai_val:.3f}",
+    ax.text(0, -0.24, f"COL-BAI: {col_bai_val:.3f}",
             ha="center", va="top", fontsize=8.5,
             color=CRIMSON if col_bai_val < THRESHOLD else GOLD,
             fontfamily="monospace", alpha=0.85)
@@ -134,7 +135,7 @@ def draw_gauge(ax, bai_val, col_bai_val, abbr, jcolor):
     # Status badge
     status = "BELOW THRESHOLD" if is_bad else "MARGINAL" if bai_val < 1.1 else "ADEQUATE"
     status_col = CRIMSON if is_bad else GOLD if bai_val < 1.1 else GREEN
-    ax.text(0, 0.08,
+    ax.text(0, -0.48,
             f"◉ {status}",
             ha="center", va="center", fontsize=8, fontweight="bold",
             color=status_col, fontfamily="monospace",
@@ -142,7 +143,7 @@ def draw_gauge(ax, bai_val, col_bai_val, abbr, jcolor):
                       edgecolor=status_col, alpha=0.85))
 
     ax.set_title(abbr, color=jcolor, fontsize=15, fontweight="bold",
-                 fontfamily="monospace", pad=6)
+                 fontfamily="monospace", pad=22)
 
 
 fig, axes = plt.subplots(1, 3, figsize=(13, 5.5))
@@ -166,11 +167,11 @@ legend_items = [
 ]
 fig.legend(handles=legend_items, loc="lower center", ncol=3,
            facecolor=BG2, edgecolor=GRID, labelcolor=FG, fontsize=8.5,
-           bbox_to_anchor=(0.5, -0.04))
+           bbox_to_anchor=(0.5, -0.02))
 
-fig.text(0.5, -0.10,
+fig.text(0.5, -0.16,
          "BAI = Max Weekly Benefit ÷ Weekly Housing Cost · COL-BAI = BAI adjusted for regional price parity (BEA RPP)\n"
-         "Solid needle = BAI · Dashed needle = COL-BAI · Threshold at 1.0 = UI check equals housing cost alone\n"
+         "Solid needle = BAI · Dashed needle = COL-BAI · White tick at 1.0 = UI check equals housing cost alone\n"
          "Source: col_bai_results.json · dmv_macro_baselines.csv · BEA Regional Price Parities 2022",
          ha="center", fontsize=7.5, color=MUTED, fontfamily="monospace")
 

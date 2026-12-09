@@ -9,6 +9,7 @@ import json
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import chart_style  # noqa: F401,E402  (legibility floor for every saved figure)
 import numpy as np
 from pathlib import Path
 
@@ -132,31 +133,34 @@ def main():
 
     ax.set_title(
         "THE REAL VALUE INDEX",
-        color=GREEN, fontsize=18, fontweight="bold", family="monospace", loc="left", pad=18,
+        color=GREEN, fontsize=18, fontweight="bold", family="monospace", loc="left", pad=38,
     )
     ax.text(
-        0, 1.045,
+        0, 1.025,
         "What your frozen unemployment check is actually worth in 2026 dollars",
         transform=ax.transAxes, color=MUT, fontsize=11, family="monospace",
     )
     ax.set_xticks(x)
     ax.set_xticklabels(states_labels, color=FG, fontsize=11, family="monospace")
-    ax.set_ylim(0, 500)
-    ax.set_ylabel("Max weekly benefit ($)", color=MUT, family="monospace")
+    ax.set_ylim(0, 560)  # headroom so the legend clears the tallest bar
+    ax.set_ylabel("Maximum weekly benefit ($ per week)", color=MUT, family="monospace")
+    ax.set_xlabel("Jurisdiction (year the maximum was last raised, real loss since then)",
+                  color=MUT, family="monospace", labelpad=8)
+    ax.yaxis.set_major_formatter(plt.matplotlib.ticker.StrMethodFormatter("${x:,.0f}"))
     ax.tick_params(colors=MUT)
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
     for s in ("left", "bottom"):
         ax.spines[s].set_color("#2a2a2a")
 
-    leg = ax.legend(facecolor=BG, edgecolor="#2a2a2a", labelcolor=FG, fontsize=10)
+    leg = ax.legend(facecolor=BG, edgecolor="#2a2a2a", labelcolor=FG, fontsize=10, loc="upper center", ncol=2)
 
     source_note = (
         f"Method: nominal / (CPI_{CURRENT_YEAR}/CPI_freeze_year), BLS CPI-U annual avgs (CUUR0000SA0)  —  The Data Vigilante"
     )
     ax.text(
-        0, -0.16, source_note,
-        transform=ax.transAxes, color="#555555", fontsize=8, family="monospace",
+        0, -0.24, source_note,
+        transform=ax.transAxes, color=MUT, fontsize=8, family="monospace",
     )
 
     plt.tight_layout()

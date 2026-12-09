@@ -2,6 +2,7 @@ import json
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+import chart_style  # noqa: F401,E402  (legibility floor for every saved figure)
 import matplotlib.patches as mpatches
 from pathlib import Path
 
@@ -95,7 +96,8 @@ print("✅ Saved figures/11_fec_total_receipts.png")
 fig, ax = plt.subplots(figsize=(11, 6))
 apply_dark_style(ax,
     "Business vs. Labor Contributions — UI Committee Members (FEC Schedule A, ≥$500)",
-    ylabel="Itemized Contributions ($)")
+    xlabel="UI committee member (state)",
+    ylabel="Itemized contributions, 2024 cycle ($ thousands)")
 
 x = range(len(profiles))
 width = 0.55
@@ -110,12 +112,14 @@ ax.bar(x, labor, width, bottom=biz, label="Labor Unions", color=BLUE,
 ax.bar(x, other, width, bottom=[b + l for b, l in zip(biz, labor)],
        label="Other / PAC", color=GOLD, edgecolor=GRID, linewidth=0.6, alpha=0.85)
 
-xlabels = [f"{p['name']}\n({p['state']})" for p in profiles]
+# Horizontal, wrapped labels (first name / last name + state) never collide.
+xlabels = [p['name'].replace(" ", "\n", 1) + f" ({p['state']})" for p in profiles]
 ax.set_xticks(list(x))
-ax.set_xticklabels(xlabels, color=FG, fontsize=8, fontfamily="monospace", rotation=10, ha="right")
+ax.set_xticklabels(xlabels, color=FG, fontsize=8, fontfamily="monospace", rotation=0, ha="center")
 ax.yaxis.set_major_formatter(
-    matplotlib.ticker.FuncFormatter(lambda y, _: f"${y/1e3:.0f}K" if y > 0 else "$0")
+    matplotlib.ticker.FuncFormatter(lambda y, _: f"${y/1e3:,.0f}K" if y > 0 else "$0")
 )
+ax.set_ylim(0, max(b + l + o for b, l, o in zip(biz, labor, other)) * 1.12)
 
 legend = ax.legend(facecolor=BG2, edgecolor=GRID, labelcolor=FG, fontsize=9)
 
@@ -124,7 +128,7 @@ for i, p in enumerate(profiles):
     total_itemized = p.get("business_contributions", 0) + p.get("labor_contributions", 0) + p.get("other_contributions", 0)
     if total_itemized > 0:
         ax.text(i, total_itemized + max([b+l+o for b, l, o in zip(biz, labor, other)]) * 0.02,
-                f"${total_itemized/1e3:.0f}K", ha="center", va="bottom",
+                f"${total_itemized/1e3:,.0f}K", ha="center", va="bottom",
                 fontsize=8, color=MUTED, fontfamily="monospace")
 
 plt.tight_layout()
@@ -163,8 +167,10 @@ ax.set_yticklabels(names_13, color=FG, fontsize=9, fontfamily="monospace")
 ax.set_xlim(0, 110)
 ax.xaxis.set_major_formatter(matplotlib.ticker.FormatStrFormatter("%.0f%%"))
 
+# Legend below the axis (one row) so it never covers a member's bar.
 legend = ax.legend(facecolor=BG2, edgecolor=GRID, labelcolor=FG,
-                   fontsize=9, loc="lower right")
+                   fontsize=9, loc="upper center", bbox_to_anchor=(0.5, -0.14), ncol=3)
+ax.set_xlim(0, 100)
 
 plt.tight_layout()
 plt.savefig(output_dir / "13_fec_contribution_mix.png", dpi=150,

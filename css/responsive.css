@@ -1,0 +1,58 @@
+/* Responsive and legibility layer shared by every page (gap analysis R3, R6, R7).
+   Loaded after each page's own <style>, so it only adds or overrides. */
+
+/* Figures: whole image is a link to the full-size PNG (tap to enlarge, pinch to zoom). */
+a.fig-zoom { display: block; position: relative; cursor: zoom-in; }
+a.fig-zoom:hover img { outline: 1px solid var(--accent, #00FF41); }
+a.fig-zoom:focus-visible { outline: 2px solid var(--accent, #00FF41); outline-offset: 3px; }
+a.fig-zoom img { max-width: 100%; height: auto; }
+
+/* Never let one wide element push the whole page sideways. */
+html, body { overflow-x: clip; }
+img, svg, video, canvas, iframe { max-width: 100%; }
+
+@media (max-width: 700px) {
+  /* Tap hint under every zoomable figure on touch-size screens */
+  a.fig-zoom::after {
+    content: "Tap to open full size";
+    display: block;
+    font-family: var(--mono, monospace);
+    font-size: 0.75rem;
+    color: var(--muted, #888);
+    text-align: right;
+    margin-top: 0.15rem;
+  }
+
+  /* Data tables scroll inside their own box; the page itself never scrolls sideways (WCAG 1.4.10) */
+  .cite-table, .lawmaker-table, .chart-matrix, .cmp-table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .cite-table th, .lawmaker-table th, .chart-matrix th, .cmp-table th { white-space: nowrap; }
+
+  /* Sticky nav: one swipeable row instead of four wrapped rows that eat the screen */
+  nav {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  nav::-webkit-scrollbar { display: none; }
+  nav a, nav button { flex: 0 0 auto; }
+  nav .nav-bmc { margin-left: 0.4rem; }
+
+  /* 12 px minimum for small mono labels (were 9.9-11.5 px) */
+  .badge, .stat-label, .stat-sub, .caption, .sev-label, .it-label,
+  .cite-table th, .lawmaker-table th, .chart-matrix th,
+  nav a, nav .nav-brand, footer, .footer-tagline, .hero-tagline,
+  .chart-matrix td, .cite-table td, .cite-table td a, .cite-table td strong,
+  .lawmaker-table td, .finding .label, .quote-banner cite {
+    font-size: 0.75rem !important;
+  }
+  .caption, footer { line-height: 1.55; }
+
+  /* Interactive charts: taller on phones so the legend (now under the plot) has room */
+  .card iframe, .iframe-wrap iframe { height: 440px !important; }
+}
