@@ -12,7 +12,8 @@ on:
     - cron: '0 6 1 * *'      # Monthly on the 1st at 06:00 UTC
 
 permissions:
-  contents: write             # Allows committing updated data files back to repo
+  contents: write             # Allows committing updated data files to a branch
+  pull-requests: write        # main is protected (PR-only), so scheduled runs open a PR
 
 jobs:
   refresh:
@@ -180,6 +181,8 @@ jobs:
 
       # ── Phase 11: Commit updated data files ───────────────────────────────────
       - name: Commit and push refreshed data
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -199,6 +202,19 @@ jobs:
           DOL SUI rates, USASpending CFDA-17225, Census ACS county data
 
           Triggered by: ${{ github.event_name }}"
-            git push
-            echo "✅ Data refresh committed and pushed"
+            # main only accepts changes through a pull request (repository rule),
+            # so a run on main pushes to a dated branch and opens a PR.
+            # A manual run on any other branch commits straight to that branch.
+            BRANCH="${{ github.ref_name }}"
+            if [ "$BRANCH" = "main" ]; then
+              BRANCH="data-refresh/$(date -u '+%Y-%m')"
+              git push --force origin "HEAD:refs/heads/${BRANCH}"
+              gh pr create --base main --head "$BRANCH" \
+                --title "Data refresh: $(date -u '+%B %Y')" \
+                --body "Automated monthly data refresh (run ${{ github.run_id }}). Review the data/ and figures/ diff before merging." \
+                || echo "PR already exists or Actions can't open PRs; branch ${BRANCH} is pushed"
+            else
+              git push origin "HEAD:refs/heads/${BRANCH}"
+            fi
+            echo "✅ Data refresh committed to ${BRANCH}"
           fi

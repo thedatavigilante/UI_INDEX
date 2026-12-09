@@ -41,7 +41,7 @@ AREA_CODES = {
 
 # The two historical anchor years + the most recent full QCEW year as proxy for 2026
 ANCHOR_YEARS = [2010, 2018]
-CURRENT_QCEW_YEAR = 2023  # Latest complete annual QCEW data
+CURRENT_QCEW_YEAR = 2025  # Latest complete annual QCEW data (2025 annual published Sept 2026)
 
 # Map CSV "Year" values to the QCEW year to fetch (2026 row uses 2023 data)
 FETCH_YEAR_MAP = {2010: 2010, 2018: 2018, 2026: CURRENT_QCEW_YEAR}
@@ -69,41 +69,32 @@ def _fetch_url(url: str, retries: int = 3) -> dict | None:
 
 def fetch_qcew_avg_annual_wage(area_code: str, year: int) -> float | None:
     """
-    Fetch average annual pay from BLS QCEW Open Data API.
-    URL format documented at: https://www.bls.gov/cew/downloadable-data.htm
+    Fetch average annual pay from the BLS QCEW Open Data CSV slice.
+    URL format: https://data.bls.gov/cew/data/api/{YEAR}/a/area/{AREA}.csv
+    (documented at https://www.bls.gov/cew/additional-resources/open-data/csv-data-slices.htm).
+    Uses the all-ownership, all-industry total row (own_code 0, industry_code 10).
     Returns float (dollars) or None on failure.
     """
-    url = (
-        f"https://data.bls.gov/cew/data/api/{year}/a/area/{area_code}"
-        f"/super_sector/10/industry/10/size/0/ownership/0.json"
-    )
-    data = _fetch_url(url)
-    if not data:
+    url = f"https://data.bls.gov/cew/data/api/{year}/a/area/{area_code}.csv"
+    try:
+        req = urllib.request.Request(
+            url, headers={"User-Agent": "UI-Index-BLS-Fetcher/1.0 (github.com/thedatavigilante/UI_INDEX)"}
+        )
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            text = resp.read().decode("utf-8")
+    except Exception as e:
+        print(f"    QCEW {year} {area_code}: {e}")
         return None
-    records = data.get("data", [])
-    for rec in records:
-        pay = rec.get("avg_annual_pay")
-        if pay:
+    for rec in csv.DictReader(text.splitlines()):
+        if rec.get("own_code") == "0" and rec.get("industry_code") == "10":
             try:
-                return float(pay)
-            except (TypeError, ValueError):
-                pass
+                return float(rec["avg_annual_pay"])
+            except (KeyError, TypeError, ValueError):
+                return None
     return None
 
 
-def fetch_cpi_annual_averages(start_year: int, end_year: int) -> dict[int, float]:
-    """
-    Fetch CPI-U annual averages (period M13) via BLS Public Data API v2.
-    Returns {year: cpi_value}.
-    """
-    payload = {
-        "seriesid": [CPI_SERIES],
-        "startyear": str(start_year),
-        "endyear": str(end_year),
-    }
-    if BLS_API_KEY:
-        payload["registrationkey"] = BLS_API_KEY
-
+def _bls_request(payload: dict) -> dict:
     encoded = json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(
         "https://api.bls.gov/publicAPI/v2/timeseries/data/",
@@ -113,25 +104,58 @@ def fetch_cpi_annual_averages(start_year: int, end_year: int) -> dict[int, float
             "User-Agent": "UI-Index-BLS-Fetcher/1.0",
         },
     )
-    try:
-        with urllib.request.urlopen(req, timeout=20) as resp:
-            result = json.loads(resp.read().decode("utf-8"))
-    except Exception as e:
-        print(f"  CPI API error: {e}")
-        return {}
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        return json.loads(resp.read().decode("utf-8"))
 
-    if result.get("status") != "REQUEST_SUCCEEDED":
-        print(f"  CPI API returned status: {result.get('status')}")
-        return {}
 
-    cpi_map = {}
-    for series in result.get("Results", {}).get("series", []):
-        for obs in series.get("data", []):
-            if obs.get("period") == "M13":  # M13 = annual average
+def fetch_cpi_annual_averages(start_year: int, end_year: int) -> dict[int, float]:
+    """
+    Fetch CPI-U annual averages via BLS Public Data API v2.
+    Returns {year: cpi_value}.
+
+    Without a key, BLS allows at most 10 years per request and does not return
+    the M13 annual average, so the range is chunked and the annual average is
+    computed from the 12 monthly values (years with fewer than 12 months are
+    skipped rather than guessed).
+    """
+    span = 20 if BLS_API_KEY else 10
+    monthly: dict[int, list[float]] = {}
+    cpi_map: dict[int, float] = {}
+    year = start_year
+    while year <= end_year:
+        chunk_end = min(year + span - 1, end_year)
+        payload = {
+            "seriesid": [CPI_SERIES],
+            "startyear": str(year),
+            "endyear": str(chunk_end),
+        }
+        if BLS_API_KEY:
+            payload["registrationkey"] = BLS_API_KEY
+            payload["annualaverage"] = True
+        try:
+            result = _bls_request(payload)
+        except Exception as e:
+            print(f"  CPI API error ({year}-{chunk_end}): {e}")
+            return {}
+        if result.get("status") != "REQUEST_SUCCEEDED":
+            print(f"  CPI API returned status: {result.get('status')} {result.get('message')}")
+            return {}
+        for series in result.get("Results", {}).get("series", []):
+            for obs in series.get("data", []):
                 try:
-                    cpi_map[int(obs["year"])] = float(obs["value"])
+                    y, v = int(obs["year"]), float(obs["value"])
                 except (ValueError, KeyError):
-                    pass
+                    continue
+                period = obs.get("period", "")
+                if period == "M13":
+                    cpi_map[y] = v
+                elif period.startswith("M"):
+                    monthly.setdefault(y, []).append(v)
+        year = chunk_end + 1
+
+    for y, vals in monthly.items():
+        if y not in cpi_map and len(vals) == 12:
+            cpi_map[y] = round(sum(vals) / 12, 3)
     return cpi_map
 
 

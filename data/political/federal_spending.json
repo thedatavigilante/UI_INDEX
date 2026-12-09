@@ -11,7 +11,7 @@
       2018,
       2023
     ],
-    "fetched_at": "2026-07-18T21:33:44.212083",
+    "fetched_at": "2026-12-09T04:20:00.248158",
     "fallback_applied": true,
     "note": "CFDA 17.225 = Unemployment Insurance grants to states. Amounts are federal obligations to state UI agencies."
   },
@@ -20,31 +20,31 @@
       "2010": {
         "17.225": {
           "program": "Unemployment Insurance",
-          "obligated_amount": null
+          "obligated_amount": 80706499.0
         },
         "17.207": {
           "program": "Employment Service (Wagner-Peyser)",
-          "obligated_amount": null
+          "obligated_amount": 11797154.0
         }
       },
       "2018": {
         "17.225": {
           "program": "Unemployment Insurance",
-          "obligated_amount": null
+          "obligated_amount": 61497418.04
         },
         "17.207": {
           "program": "Employment Service (Wagner-Peyser)",
-          "obligated_amount": null
+          "obligated_amount": 12824340.0
         }
       },
       "2023": {
         "17.225": {
           "program": "Unemployment Insurance",
-          "obligated_amount": null
+          "obligated_amount": 98412816.54
         },
         "17.207": {
           "program": "Employment Service (Wagner-Peyser)",
-          "obligated_amount": null
+          "obligated_amount": 13253128.0
         }
       }
     },
@@ -52,31 +52,31 @@
       "2010": {
         "17.225": {
           "program": "Unemployment Insurance",
-          "obligated_amount": null
+          "obligated_amount": 68322531.0
         },
         "17.207": {
           "program": "Employment Service (Wagner-Peyser)",
-          "obligated_amount": null
+          "obligated_amount": 16604229.0
         }
       },
       "2018": {
         "17.225": {
           "program": "Unemployment Insurance",
-          "obligated_amount": null
+          "obligated_amount": 39233978.4
         },
         "17.207": {
           "program": "Employment Service (Wagner-Peyser)",
-          "obligated_amount": null
+          "obligated_amount": 16413613.7
         }
       },
       "2023": {
         "17.225": {
           "program": "Unemployment Insurance",
-          "obligated_amount": null
+          "obligated_amount": 54189905.15
         },
         "17.207": {
           "program": "Employment Service (Wagner-Peyser)",
-          "obligated_amount": null
+          "obligated_amount": 16260610.0
         }
       }
     },
@@ -84,31 +84,31 @@
       "2010": {
         "17.225": {
           "program": "Unemployment Insurance",
-          "obligated_amount": null
+          "obligated_amount": 13865522.0
         },
         "17.207": {
           "program": "Employment Service (Wagner-Peyser)",
-          "obligated_amount": null
+          "obligated_amount": 2479777.0
         }
       },
       "2018": {
         "17.225": {
           "program": "Unemployment Insurance",
-          "obligated_amount": null
+          "obligated_amount": 25452996.33
         },
         "17.207": {
           "program": "Employment Service (Wagner-Peyser)",
-          "obligated_amount": null
+          "obligated_amount": 2289830.0
         }
       },
       "2023": {
         "17.225": {
           "program": "Unemployment Insurance",
-          "obligated_amount": null
+          "obligated_amount": 42701441.0
         },
         "17.207": {
           "program": "Employment Service (Wagner-Peyser)",
-          "obligated_amount": null
+          "obligated_amount": 2213228.0
         }
       }
     }

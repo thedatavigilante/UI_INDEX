@@ -41,7 +41,9 @@ def test_mipi_clawback_formula(indices):
 
 def test_wbi_regression(indices):
     # Wage base as share of avg wage — all jurisdictions well under 12%.
-    assert abs(indices[("Maryland", 2026)]["WBI"] - 0.1181) < 0.001
+    # 2026 row uses BLS QCEW 2025 average annual pay ($81,500 for MD, first live
+    # fetch on 2026-12-09); the earlier manual placeholder ($72,000) gave 0.1181.
+    assert abs(indices[("Maryland", 2026)]["WBI"] - 0.1043) < 0.001
     assert indices[("District of Columbia", 2026)]["WBI"] < 0.09
 
 
