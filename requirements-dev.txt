@@ -4,7 +4,7 @@
 
 pytest>=8.0
 jupyter>=1.1.1,<2
-nbconvert>=7.0
+nbconvert>=7.17.1
 ipykernel>=7.3.0
 folium>=0.14
 plotly>=5.18
