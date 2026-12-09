@@ -6,7 +6,7 @@
       "CUURA311SA0",
       "PCEPI"
     ],
-    "fetched_at": "2026-07-18T21:31:54.813874",
+    "fetched_at": "2026-12-09T04:15:04.369610",
     "current_year": 2026,
     "fallback_applied": false,
     "note": "CUURA311SA0 (DC metro CPI) preferred over national CPI for DMV accuracy. PCEPI provides methodologically independent cross-check."
@@ -66,11 +66,11 @@
       "2018": 102.047,
       "2019": 103.509,
       "2020": 104.666,
-      "2021": 108.973,
-      "2022": 116.1,
-      "2023": 120.511,
-      "2024": 123.666,
-      "2025": 126.919
+      "2021": 108.896,
+      "2022": 116.038,
+      "2023": 120.505,
+      "2024": 123.662,
+      "2025": 126.866
     }
   },
   "crosscheck": {
@@ -79,7 +79,7 @@
       "ratios": {
         "CPIAUCSL": 1.360125,
         "CUURA311SA0": 1.0146,
-        "PCEPI": 1.306813
+        "PCEPI": 1.306267
       },
       "preferred_ratio": 1.0146,
       "preferred_series": "CUURA311SA0",
@@ -91,7 +91,7 @@
       "ratios": {
         "CPIAUCSL": 1.495731,
         "CUURA311SA0": 1.126751,
-        "PCEPI": 1.423337
+        "PCEPI": 1.422743
       },
       "preferred_ratio": 1.126751,
       "preferred_series": "CUURA311SA0",
@@ -102,7 +102,7 @@
       "freeze_year": 2018,
       "ratios": {
         "CPIAUCSL": 1.282206,
-        "PCEPI": 1.243731
+        "PCEPI": 1.243211
       },
       "preferred_ratio": 1.282206,
       "preferred_series": "CPIAUCSL",
