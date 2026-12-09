@@ -3,7 +3,7 @@
 > A running log of corrections, clarifications, and roadmap items for the `UI_INDEX` project.
 > *This is the source of truth for the portfolio's accuracy and its biggest limitations.*
 
-**Current Status:** October 20, 2026 — v54 of Unclaimed Money Command Center synced. BLS September 2026 + LAUS August 2026 integrated.
+**Current Status:** December 9, 2026 — monthly refresh job repaired (PR-based, fixed BLS QCEW/CPI and USASpending fetchers) and data refreshed.
 
 ---
 

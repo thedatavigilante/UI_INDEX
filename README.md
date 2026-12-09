@@ -13,23 +13,35 @@
   <img src="https://github.com/thedatavigilante/UI_INDEX/actions/workflows/validate.yml/badge.svg" alt="CI">
   <img src="https://img.shields.io/github/license/thedatavigilante/UI_INDEX" alt="License">
   <a href="https://thedatavigilante.github.io/UI_INDEX/"><img src="https://img.shields.io/badge/Live%20Site-thedatavigilante.github.io%2FUI__INDEX-FFB800?logo=githubpages" alt="Live Site"></a>
-  <img src="https://img.shields.io/badge/Data%20Freshness-October%202026-00C851" alt="Data Freshness">
+  <img src="https://img.shields.io/badge/Data%20Freshness-December%202026-00C851" alt="Data Freshness">
 </p>
 
 > ***A forensic data portfolio exposing how inflation, frozen policies, and political campaign contributions have been systematically weaponized to weaken unemployment insurance across the DMV.***
 
 **Architected by:** Sierra Napier, MPA ([The Data Vigilante](https://github.com/thedatavigilante))  
 **Target Focus:** District of Columbia, Maryland, Virginia (DMV) Legislative Auditing  
-**🔄 Data Last Verified:** October 20, 2026 — BLS September 2026 CPS + LAUS integrated
+**🔄 Data Last Refreshed:** December 9, 2026 — automated pipeline run (BLS QCEW 2025 wages, BLS + FRED CPI through 2025, USASpending)
 
 ---
 
-## 🚨 October 2026 Labor Market Reality Check
+## 🔄 December 2026 Data Refresh
 
-The BLS says unemployment is "stable" at **4.2%**. That's **7.1 million people**. And **1.9 million** of them have been unemployed for 6+ months — the "stable" rate hides individual crisis.
+The pipeline ran on December 9, 2026. What came from live sources and what is still a documented fallback:
 
-| Jurisdiction | Unemployment Rate (Aug 2026) | BAI 2026 | Status |
-|-------------|------------------------------|----------|--------|
+| Input | Source | Status |
+|---|---|---|
+| Average annual wage, 2018 and 2026 rows | BLS QCEW (2018 and 2025 annual averages) | ✅ Live. MD $81,500, VA $80,100, DC $128,900 for the 2026 row |
+| Average annual wage, 2010 row | BLS QCEW | ⚠️ Kept prior value (QCEW CSV slices start in 2014) |
+| CPI-U annual averages | BLS API v2 + FRED | ✅ Live through 2025 |
+| Federal UI grants (CFDA 17.225 / 17.207) | USASpending.gov | ✅ Live |
+| Weekly housing (HUD FMR) | HUD API | ⚠️ Fallback until `HUD_TOKEN` is set |
+| SUI tax rates | DOL ETA-5159 | ⚠️ Documented fallback averages |
+| County income | Census ACS | ⚠️ Fallback until `CENSUS_API_KEY` is set |
+| Max weekly benefit, wage base | State statute | Manual (see Virginia note below) |
+
+**What changed:** with real 2025 wages, Maryland's taxable wage base is now **10.4%** of the average wage (was shown as 11.7% using a placeholder wage), Virginia's **10.0%** and DC's **7.0%**. Narrative figures elsewhere in this README and on the site still use the earlier values until they are recomputed.
+
+-------------|------------------------------|----------|--------|
 | **DC** | **5.7%** (highest in US) | 0.85 | 🔴 CRITICAL |
 | **Maryland** | **4.1%** | 0.96 | 🔴 BELOW THRESHOLD |
 | **Virginia** | **3.6%** | 1.02 | 🟡 BARELY ABOVE |
@@ -49,7 +61,6 @@ The BLS says unemployment is "stable" at **4.2%**. That's **7.1 million people**
 | 💰 **DMV Annual Shortfall** | **$601.3M** | Trust fund starved by frozen caps |
 | 🏛️ **MD wage base** | **$8,500** | Frozen since **1992** |
 | 📊 **Political analysis** | **7 members** | $89.9M in committee activity; B:L ratios up to 21:1 |
-| 📈 **Long-term unemployed** | **1.9M** | 27.1% of all jobless — invisible in the headline |
 
 **[→ Live Portfolio](https://thedatavigilante.github.io/UI_INDEX/)** · **[→ Political Layer](https://thedatavigilante.github.io/UI_INDEX/political.html)** · **[→ Methodology](https://thedatavigilante.github.io/UI_INDEX/methodology.html)** · **[→ About](https://thedatavigilante.github.io/UI_INDEX/about.html)**
 
@@ -129,7 +140,7 @@ This analysis uses **comparative static baselines** (2010, 2018, 2026) rather th
 
 Where live API data is used (FEC, Census ACS), the pipeline includes a self-healing client with caching and audit logging so rate limits don't corrupt the baseline record.
 
-**Data Freshness Disclosure:** The macroeconomic baselines (wages, housing, benefit caps) are verified against BLS QCEW and HUD FMR as of June 2026. The unemployment rate context (Figure 09) reflects **BLS LAUS August 2026** and **BLS CPS September 2026** data. FEC data reflects the 2023–2024 reporting period. For the most current unemployment rates, see [bls.gov/lau](https://bls.gov/lau).
+**Data Freshness Disclosure:** Wages come from BLS QCEW (2025 annual average for the 2026 row) and CPI from BLS and FRED through 2025, refreshed December 9, 2026. Housing costs and benefit caps are as of June 2026. FEC data reflects the 2023–2024 reporting period. For current unemployment rates, see [bls.gov/lau](https://bls.gov/lau).
 
 ---
 
@@ -423,4 +434,4 @@ https://github.com/thedatavigilante/UI_INDEX
 
 *Built for policymakers, journalists, and anyone who believes a safety net should actually catch people.*
 
-*Data Vigilante — October 2026 Refresh. BLS CPS September 2026 + BLS LAUS August 2026 integrated. CPI updated to September 2026 (3.7% YoY).*
+*Data Vigilante — December 2026 refresh (pipeline run 2026-12-09).*

@@ -11,7 +11,7 @@
 - `methodology` — how the numbers were calculated
 - `caveat` — known limitations
 
-**Data Freshness:** October 20, 2026 — BLS September 2026 CPS + LAUS August 2026 integrated.
+**Data Freshness:** December 9, 2026 — automated pipeline run: BLS QCEW 2025 wages, BLS/FRED CPI through 2025, USASpending live; HUD, Census and SUI still on documented fallbacks.
 
 ---
 
@@ -207,4 +207,4 @@ Before any data release:
 
 ---
 
-*DATA_CATALOG.md — October 20, 2026. Updated with BLS September 2026 CPS + LAUS August 2026 data freshness markers.*
+*DATA_CATALOG.md — December 9, 2026 pipeline refresh.*
