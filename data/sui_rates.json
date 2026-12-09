@@ -2,7 +2,7 @@
   "_metadata": {
     "source": "DOL ETA-5159 State UI Financial Data Summary",
     "url": "https://oui.doleta.gov/unemploy/csv/eta5159.csv",
-    "fetched_at": "2026-12-09T04:15:11.628284",
+    "fetched_at": "2026-12-09T04:19:32.546531",
     "note": "Effective employer SUI tax rate = total contributions / total taxable wages. 2026 row uses 2023 data (latest full year).",
     "fallback_applied": true
   },
