@@ -3,9 +3,9 @@
 -r requirements.txt
 
 pytest>=8.0
-jupyter>=1.0,<2
+jupyter>=1.1.1,<2
 nbconvert>=7.0
-ipykernel>=6.0
+ipykernel>=7.3.0
 folium>=0.14
 plotly>=5.18
-streamlit>=1.30
+streamlit>=1.58.0
