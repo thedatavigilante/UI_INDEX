@@ -1,0 +1,10 @@
+{
+  "source": "BLS QCEW annual averages, all ownerships, all industries (annual_avg_emplvl)",
+  "qcew_year": 2025,
+  "fetched_at": "2026-12-09T04:37:04.835917",
+  "data": {
+    "Maryland": 2754961,
+    "Virginia": 4149424,
+    "District of Columbia": 741646
+  }
+}
