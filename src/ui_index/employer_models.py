@@ -23,6 +23,18 @@ from typing import List, Dict
 
 ROOT = Path(__file__).resolve().parents[2]
 SUI_RATES_PATH = ROOT / "data" / "sui_rates.json"
+BASELINES_PATH = ROOT / "data" / "dmv_macro_baselines.csv"
+EMPLOYMENT_PATH = ROOT / "data" / "qcew_covered_employment.json"
+
+_STATE_NAMES = {"MD": "Maryland", "VA": "Virginia", "DC": "District of Columbia"}
+
+# Tier-3 fallback inputs for the 2026 row: (statutory_base, avg_wage, covered_emp).
+# These are the original June 2026 estimates, kept so the model runs with no data files.
+_HARDCODED_2026_INPUTS = {
+    "MD": (8500, 72800, 2840000),
+    "VA": (8000, 68200, 3920000),
+    "DC": (9000, 112400, 760000),
+}
 
 # Documented fallback values (DOL averages) — used when sui_rates.json is absent
 _HARDCODED_FALLBACK = {
@@ -111,22 +123,53 @@ def calculate_gap(state: str, year: int, statutory_base: float, avg_wage: float,
     )
 
 
+def _load_2026_inputs() -> Dict[str, tuple]:
+    """Return {state: (statutory_base, avg_wage, covered_emp, source_note)} for 2026.
+
+    Tier 2: wages and wage bases from data/dmv_macro_baselines.csv (written by
+    tools/fetch_bls_baselines.py from BLS QCEW) and covered employment from
+    data/qcew_covered_employment.json. Tier 3: the hardcoded June 2026 estimates.
+    Each value falls back independently, so a missing file never blanks a state.
+    """
+    import csv
+
+    rows = {}
+    if BASELINES_PATH.exists():
+        with open(BASELINES_PATH, newline="") as f:
+            for r in csv.DictReader(f):
+                if str(r.get("Year")) == "2026":
+                    rows[r["Jurisdiction"]] = r
+    employment, emp_year = {}, None
+    if EMPLOYMENT_PATH.exists():
+        with open(EMPLOYMENT_PATH) as f:
+            emp = json.load(f)
+        employment, emp_year = emp.get("data", {}), emp.get("qcew_year")
+
+    inputs = {}
+    for state, (hc_base, hc_wage, hc_emp) in _HARDCODED_2026_INPUTS.items():
+        name = _STATE_NAMES[state]
+        row = rows.get(name, {})
+        try:
+            base = float(row["Taxable_Wage_Base"])
+            wage = float(row["Avg_Annual_Wage"])
+            wage_note = row.get("_wage_source") or "dmv_macro_baselines.csv"
+        except (KeyError, TypeError, ValueError):
+            base, wage, wage_note = hc_base, hc_wage, "hardcoded June 2026 estimate"
+        emp_val = employment.get(name)
+        if emp_val:
+            emp_note = f"BLS QCEW {emp_year} covered employment"
+        else:
+            emp_val, emp_note = hc_emp, "hardcoded June 2026 estimate"
+        inputs[state] = (base, wage, int(emp_val), f"wage: {wage_note}; employment: {emp_note}")
+    return inputs
+
+
 def generate_dmv_gaps() -> List[SUIContributionGap]:
-    """Generate 2026 gaps for DMV area."""
-    # Data from BLS QCEW 2024 + state DOL statutes
-    # Covered employment: BLS QCEW annual average 2024
-    data_2026 = [
-        # state, year, statutory_base, avg_wage, covered_emp
-        ("MD", 2026, 8500, 72800, 2840000),    # MD avg wage ~$72,800 (BLS)
-        ("VA", 2026, 8000, 68200, 3920000),    # VA avg wage ~$68,200
-        ("DC", 2026, 9000, 112400, 760000),    # DC avg wage ~$112,400
-    ]
-    
+    """Generate 2026 gaps for the DMV area from the best available inputs."""
     results = []
-    for state, year, base, wage, emp in data_2026:
-        gap = calculate_gap(state, year, base, wage, emp)
-        results.append(gap)
-    
+    for state, (base, wage, emp, note) in _load_2026_inputs().items():
+        print(f"   {state} inputs — {note}")
+        results.append(calculate_gap(state, 2026, base, wage, emp))
     return results
 
 
@@ -144,8 +187,8 @@ def save_report(gaps: List[SUIContributionGap], output_dir: Path = None):
             "api_version": "v1",
             "reconciliation_status": "CALCULATED",
             "purpose": "Per-state gap between frozen statutory SUI wage base and expected wage-indexed base",
-            "methodology": "Gap = (expected_wage_base - statutory_wage_base) × covered_employment. Expected base derived from 2010 wage-base-to-avg-wage ratio applied to 2026 avg wages.",
-            "caveat": "2026 projection; statutory wage bases from state DOL statutes. Covered employment estimates from BLS QCEW. All values are annual."
+            "methodology": "Gap = (expected_wage_base - statutory_wage_base) × effective SUI tax rate × covered_employment. Expected base derived from 2010 wage-base-to-avg-wage ratio applied to 2026 avg wages.",
+            "caveat": "2026 projection; statutory wage bases from state DOL statutes. Average wages and covered employment from the latest annual BLS QCEW (see dmv_macro_baselines.csv and qcew_covered_employment.json; hardcoded estimates if absent). All values are annual."
         },
         "data": [asdict(g) for g in gaps]
     }

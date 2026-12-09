@@ -1,49 +1,49 @@
 {
   "_metadata": {
     "generated_by": "employer_contribution_gap.py",
-    "generated_at": "2026-06-15T12:54:29.267624",
+    "generated_at": "2026-12-09T04:37:45.053330",
     "cycle": 2026,
     "api_version": "v1",
     "reconciliation_status": "CALCULATED",
     "purpose": "Per-state gap between frozen statutory SUI wage base and expected wage-indexed base",
-    "methodology": "Gap = (expected_wage_base - statutory_wage_base) \u00d7 covered_employment. Expected base derived from 2010 wage-base-to-avg-wage ratio applied to 2026 avg wages.",
-    "caveat": "2026 projection; statutory wage bases from state DOL statutes. Covered employment estimates from BLS QCEW. All values are annual."
+    "methodology": "Gap = (expected_wage_base - statutory_wage_base) \u00d7 effective SUI tax rate \u00d7 covered_employment. Expected base derived from 2010 wage-base-to-avg-wage ratio applied to 2026 avg wages.",
+    "caveat": "2026 projection; statutory wage bases from state DOL statutes. Average wages and covered employment from the latest annual BLS QCEW (see dmv_macro_baselines.csv and qcew_covered_employment.json; hardcoded estimates if absent). All values are annual."
   },
   "data": [
     {
       "state": "MD",
       "year": 2026,
-      "statutory_wage_base": 8500,
-      "avg_annual_wage": 72800,
-      "covered_employment": 2840000,
-      "wage_base_as_pct_of_avg": 0.11675824175824176,
-      "expected_wage_base": 11866.4,
-      "per_employee_gap": 87.52639999999998,
-      "aggregate_gap": 248574975.99999994,
+      "statutory_wage_base": 8500.0,
+      "avg_annual_wage": 81500.0,
+      "covered_employment": 2754961,
+      "wage_base_as_pct_of_avg": 0.10429447852760736,
+      "expected_wage_base": 13284.5,
+      "per_employee_gap": 124.39699999999999,
+      "aggregate_gap": 342708883.51699996,
       "sui_tax_rate": 0.026
     },
     {
       "state": "VA",
       "year": 2026,
-      "statutory_wage_base": 8000,
-      "avg_annual_wage": 68200,
-      "covered_employment": 3920000,
-      "wage_base_as_pct_of_avg": 0.11730205278592376,
-      "expected_wage_base": 11389.400000000001,
-      "per_employee_gap": 64.39860000000003,
-      "aggregate_gap": 252442512.00000012,
+      "statutory_wage_base": 8000.0,
+      "avg_annual_wage": 80100.0,
+      "covered_employment": 4149424,
+      "wage_base_as_pct_of_avg": 0.09987515605493133,
+      "expected_wage_base": 13376.7,
+      "per_employee_gap": 102.1573,
+      "aggregate_gap": 423893952.3952,
       "sui_tax_rate": 0.019
     },
     {
       "state": "DC",
       "year": 2026,
-      "statutory_wage_base": 9000,
-      "avg_annual_wage": 112400,
-      "covered_employment": 760000,
-      "wage_base_as_pct_of_avg": 0.0800711743772242,
-      "expected_wage_base": 15286.400000000001,
-      "per_employee_gap": 132.01440000000005,
-      "aggregate_gap": 100330944.00000004,
+      "statutory_wage_base": 9000.0,
+      "avg_annual_wage": 128900.0,
+      "covered_employment": 741646,
+      "wage_base_as_pct_of_avg": 0.06982156710628394,
+      "expected_wage_base": 17530.4,
+      "per_employee_gap": 179.13840000000005,
+      "aggregate_gap": 132857277.80640003,
       "sui_tax_rate": 0.021
     }
   ]

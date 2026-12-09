@@ -99,6 +99,13 @@ jobs:
           python tools/col_bai_engine.py
         continue-on-error: true
 
+      # ── Phase 6B: Employer contribution gap (uses refreshed wages + employment) ─
+      - name: Recompute employer contribution gap
+        run: |
+          echo "=== Employer Contribution Gap ==="
+          python -m ui_index.employer_models
+        continue-on-error: true
+
       # ── Phase 7: Regenerate figures (optional, controlled by input) ───────────
       - name: Regenerate static figures
         if: ${{ github.event.inputs.run_figures != 'false' }}
