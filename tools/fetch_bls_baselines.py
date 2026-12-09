@@ -28,6 +28,7 @@ DATA_DIR.mkdir(exist_ok=True)
 
 CSV_PATH = DATA_DIR / "dmv_macro_baselines.csv"
 CPI_CACHE_PATH = DATA_DIR / "cpi_annual.json"
+EMPLOYMENT_PATH = DATA_DIR / "qcew_covered_employment.json"
 
 # BLS CPI-U all items series
 CPI_SERIES = "CUUR0000SA0"
@@ -67,13 +68,13 @@ def _fetch_url(url: str, retries: int = 3) -> dict | None:
     return None
 
 
-def fetch_qcew_avg_annual_wage(area_code: str, year: int) -> float | None:
+def fetch_qcew_totals(area_code: str, year: int) -> dict | None:
     """
-    Fetch average annual pay from the BLS QCEW Open Data CSV slice.
+    Fetch the all-ownership, all-industry total row (own_code 0, industry_code 10)
+    from the BLS QCEW Open Data CSV slice.
     URL format: https://data.bls.gov/cew/data/api/{YEAR}/a/area/{AREA}.csv
     (documented at https://www.bls.gov/cew/additional-resources/open-data/csv-data-slices.htm).
-    Uses the all-ownership, all-industry total row (own_code 0, industry_code 10).
-    Returns float (dollars) or None on failure.
+    Returns {"avg_annual_pay": float, "annual_avg_emplvl": int} or None on failure.
     """
     url = f"https://data.bls.gov/cew/data/api/{year}/a/area/{area_code}.csv"
     try:
@@ -88,10 +89,19 @@ def fetch_qcew_avg_annual_wage(area_code: str, year: int) -> float | None:
     for rec in csv.DictReader(text.splitlines()):
         if rec.get("own_code") == "0" and rec.get("industry_code") == "10":
             try:
-                return float(rec["avg_annual_pay"])
+                return {
+                    "avg_annual_pay": float(rec["avg_annual_pay"]),
+                    "annual_avg_emplvl": int(float(rec["annual_avg_emplvl"])),
+                }
             except (KeyError, TypeError, ValueError):
                 return None
     return None
+
+
+def fetch_qcew_avg_annual_wage(area_code: str, year: int) -> float | None:
+    """Average annual pay from the QCEW total row, or None on failure."""
+    totals = fetch_qcew_totals(area_code, year)
+    return totals["avg_annual_pay"] if totals else None
 
 
 def _bls_request(payload: dict) -> dict:
@@ -216,6 +226,7 @@ def main():
     # ── 2. QCEW wages ─────────────────────────────────────────────────────────────
     print("\n[2/2] Fetching BLS QCEW average annual wages...")
     updated_rows = []
+    covered_employment = {}
 
     for jurisdiction, area_code in AREA_CODES.items():
         for csv_year in [2010, 2018, 2026]:
@@ -232,7 +243,10 @@ def main():
                 "Weekly_Housing": "",
             }))
 
-            wage = fetch_qcew_avg_annual_wage(area_code, fetch_year)
+            totals = fetch_qcew_totals(area_code, fetch_year)
+            wage = totals["avg_annual_pay"] if totals else None
+            if totals and csv_year == 2026:
+                covered_employment[jurisdiction] = totals["annual_avg_emplvl"]
             if wage:
                 old = row.get("Avg_Annual_Wage", "")
                 row["Avg_Annual_Wage"] = int(round(wage, -2))  # Round to nearest $100
@@ -248,6 +262,21 @@ def main():
 
     write_csv(updated_rows)
     print(f"\n✅ Updated {CSV_PATH}")
+
+    # Covered employment feeds the employer contribution gap (src/ui_index/employer_models.py).
+    # Only written when all three jurisdictions came back, so a partial fetch never
+    # replaces a complete cached file.
+    if len(covered_employment) == len(AREA_CODES):
+        with open(EMPLOYMENT_PATH, "w") as f:
+            json.dump({
+                "source": "BLS QCEW annual averages, all ownerships, all industries (annual_avg_emplvl)",
+                "qcew_year": CURRENT_QCEW_YEAR,
+                "fetched_at": datetime.now().isoformat(),
+                "data": covered_employment,
+            }, f, indent=2)
+        print(f"✅ Saved covered employment to {EMPLOYMENT_PATH}")
+    else:
+        print("   Covered employment incomplete — keeping existing qcew_covered_employment.json")
     print("   Note: Max_WBA and Taxable_Wage_Base reflect statutory caps (from state DOL statutes).")
     print("   Note: Weekly_Housing reflects metro FMR — run fetch_housing.py to update.")
 
