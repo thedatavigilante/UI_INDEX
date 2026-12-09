@@ -9,6 +9,7 @@ import csv
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+import chart_style  # noqa: F401,E402  (legibility floor for every saved figure)
 import matplotlib.ticker as mticker
 from pathlib import Path
 
@@ -85,32 +86,34 @@ for abbr in JURIS:
             markersize=9, markeredgecolor=BG, markeredgewidth=1.5,
             label=abbr, zorder=3)
 
-    # Annotate each point
-    for yr, rate in zip(YEARS, rates):
-        offset = 0.05 if abbr == "MD" else (-0.12 if abbr == "VA" else 0.05)
-        ax.text(yr, rate + offset + 0.05,
-                f"{rate:.1f}%", ha="center", va="bottom",
-                fontsize=8.5, fontweight="bold", color=col, fontfamily="monospace")
-
     # Change annotation from 2010→2026
     delta = rates[-1] - rates[0]
     ax.text(2026.4, rates[-1],
             f"{'+' if delta > 0 else ''}{delta:.1f}pp",
             va="center", ha="left", fontsize=8.5, color=col, fontfamily="monospace")
 
+# Point labels: left of each point, spread per year so close values never overlap
+from chart_style import spread_positions
+for k, yr in enumerate(YEARS):
+    vals = [sui_rates[a][str(yr)] * 100 for a in JURIS]
+    for a, v, yl in zip(JURIS, vals, spread_positions(vals, min_gap=0.13)):
+        ax.text(yr - 0.5, yl, f"{v:.1f}%", ha="right", va="center", fontsize=8.5,
+                fontweight="bold", color=STATE_COLORS[a], fontfamily="monospace")
+
 ax.set_xlim(2007, 2029)
 ax.set_xticks(YEARS)
 ax.set_xticklabels(["2010", "2018", "2026"], color=FG, fontsize=11, fontfamily="monospace")
-ax.set_ylabel("Effective Employer SUI Tax Rate (%)", color=MUTED, fontsize=10)
+ax.set_xlabel("Year", color=MUTED, fontsize=10)
+ax.set_ylabel("Effective employer SUI tax rate (% of taxable wages)", color=MUTED, fontsize=10)
 ax.tick_params(colors=MUTED, labelsize=9, length=0)
 ax.spines[:].set_color(GRID)
 ax.grid(color=GRID, linewidth=0.5, linestyle="--", alpha=0.6, axis="y")
 
 ax.set_title("Effective Employer SUI Tax Rate Decline — 2010 / 2018 / 2026",
              color=LIME, fontsize=13, fontweight="bold", fontfamily="monospace", pad=12)
-ax.legend(facecolor=BG2, edgecolor=GRID, labelcolor=FG, fontsize=10)
+ax.legend(facecolor=BG2, edgecolor=GRID, labelcolor=FG, fontsize=10, loc="upper right")
 
-ax.text(0.5, -0.1,
+ax.text(0.5, -0.2,
         "Source: DOL ETA-5159 State UI Financial Data (effective rate = total contributions ÷ total taxable wages)\n"
         "Note: 2026 row uses 2023 data (latest full published year from DOL).",
         transform=ax.transAxes, ha="center", fontsize=7.5, color=MUTED, fontfamily="monospace")
@@ -123,66 +126,45 @@ print("✅ Saved figures/23_sui_rate_decline.png")
 # ─────────────────────────────────────────────────────────────────────
 # FIG 24 — Dual-Axis: SUI Rate × WBI (wage base %) per state, 3 panels
 # ─────────────────────────────────────────────────────────────────────
-fig, axes = plt.subplots(1, 3, figsize=(14, 5.5), sharey=False)
+# Two rows instead of twin y-axes: dual axes with different scales invite false
+# comparisons (gap analysis R8). Row 1 = SUI rate, row 2 = wage base %, one shared
+# scale per row so the three states compare directly.
+fig, axes = plt.subplots(2, 3, figsize=(14, 8), sharey="row")
 fig.patch.set_facecolor(BG)
 fig.suptitle(
     "Trust Fund Double-Erosion: SUI Rate AND Wage Base Fraction Both Declining",
     color=LIME, fontsize=13, fontweight="bold", fontfamily="monospace", y=1.01
 )
 
-for ax, abbr in zip(axes, JURIS):
+for ci, abbr in enumerate(JURIS):
     col = STATE_COLORS[abbr]
-
     rates  = [sui_rates[abbr][str(yr)] * 100 for yr in YEARS]
     wbis   = [wbi(abbr, yr) for yr in YEARS]
+    for ri, (vals, colr, mk, ls) in enumerate([(rates, col, "o", "-"), (wbis, CRIMSON, "s", "--")]):
+        ax = axes[ri][ci]
+        ax.set_facecolor(BG2)
+        ax.plot(YEARS, vals, color=colr, linewidth=2.5, linestyle=ls, marker=mk,
+                markersize=8, markeredgecolor=BG, markeredgewidth=1.5, zorder=3)
+        for yr, v in zip(YEARS, vals):
+            ax.annotate(f"{v:.1f}%", xy=(yr, v), xytext=(0, 9), textcoords="offset points",
+                        ha="center", va="bottom", fontsize=8, color=colr,
+                        fontfamily="monospace", fontweight="bold")
+        ax.set_xlim(2006, 2030)
+        ax.set_xticks(YEARS)
+        ax.set_xticklabels(["2010", "2018", "2026"], color=FG, fontsize=10, fontfamily="monospace")
+        ax.tick_params(colors=MUTED, labelsize=8.5, length=0)
+        ax.spines[:].set_color(GRID)
+        ax.grid(color=GRID, linewidth=0.5, linestyle="--", alpha=0.5, axis="y")
+        ax.margins(y=0.25)
+        if ri == 0:
+            ax.set_title(abbr, color=col, fontsize=13, fontweight="bold", fontfamily="monospace", pad=8)
+        if ri == 1:
+            ax.set_xlabel("Year", color=MUTED, fontsize=9)
+        if ci == 0:
+            ax.set_ylabel(["Effective SUI tax rate (%)", "Wage base as % of avg wage"][ri],
+                          color=MUTED, fontsize=9)
 
-    ax.set_facecolor(BG2)
-    ax2 = ax.twinx()
-    ax2.set_facecolor(BG2)
-
-    # Left axis: SUI rate (solid line)
-    l1, = ax.plot(YEARS, rates, color=col, linewidth=2.5, marker="o",
-                  markersize=8, markeredgecolor=BG, markeredgewidth=1.5,
-                  label="SUI Rate (%)", zorder=3)
-    for yr, r in zip(YEARS, rates):
-        ax.text(yr, r + 0.12, f"{r:.1f}%", ha="center", va="bottom",
-                fontsize=8, color=col, fontfamily="monospace", fontweight="bold")
-
-    # Right axis: WBI (dashed line, CRIMSON)
-    l2, = ax2.plot(YEARS, wbis, color=CRIMSON, linewidth=2.2, linestyle="--",
-                   marker="s", markersize=7, markeredgecolor=BG, markeredgewidth=1.2,
-                   label="WBI: Wage Base as % of Avg Wage", zorder=3)
-    for yr, w in zip(YEARS, wbis):
-        ax2.text(yr, w + 0.3, f"{w:.1f}%", ha="center", va="bottom",
-                 fontsize=8, color=CRIMSON, fontfamily="monospace", fontweight="bold")
-
-    # Formatting
-    ax.set_xlim(2007, 2029)
-    ax.set_xticks(YEARS)
-    ax.set_xticklabels(["2010", "2018", "2026"], color=FG, fontsize=10, fontfamily="monospace")
-    ax.tick_params(colors=MUTED, labelsize=8.5, length=0)
-    ax2.tick_params(colors=CRIMSON, labelsize=8.5, length=0)
-    ax.spines[:].set_color(GRID)
-    ax2.spines[:].set_color(GRID)
-    ax.grid(color=GRID, linewidth=0.5, linestyle="--", alpha=0.5, axis="y")
-
-    if JURIS.index(abbr) == 0:
-        ax.set_ylabel("Effective SUI Rate (%)", color=col, fontsize=9)
-    if JURIS.index(abbr) == 2:
-        ax2.set_ylabel("Wage Base as % of Avg Wage", color=CRIMSON, fontsize=9)
-
-    ax.yaxis.label.set_color(col)
-    ax2.yaxis.label.set_color(CRIMSON)
-
-    ax.set_title(abbr, color=col, fontsize=13, fontweight="bold", fontfamily="monospace", pad=8)
-
-    # Shared legend for first panel
-    if JURIS.index(abbr) == 1:
-        ax.legend([l1, l2], ["SUI Rate (left axis)", "Wage Base % (right axis)"],
-                  facecolor=BG2, edgecolor=GRID, labelcolor=FG, fontsize=8,
-                  loc="upper right")
-
-fig.text(0.5, -0.05,
+fig.text(0.5, -0.04,
          "Both metrics declining simultaneously = compounding trust fund starvation.\n"
          "Source: DOL ETA-5159 (SUI rates) · BLS QCEW (avg wages) · State DOL (wage base statutes)",
          ha="center", fontsize=7.5, color=MUTED, fontfamily="monospace")

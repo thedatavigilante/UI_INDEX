@@ -2,6 +2,7 @@ import json
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+import chart_style  # noqa: F401,E402  (legibility floor for every saved figure)
 import matplotlib.ticker as mticker
 from pathlib import Path
 
@@ -55,7 +56,10 @@ colors = [STATE_COLORS.get(s, GOLD) for s in states]
 fig, ax = plt.subplots(figsize=(8, 5))
 apply_dark_style(ax,
     "SUI Employer Contribution Gap: Per-Employee Loss (2026)",
-    ylabel="Per-Employee Underpayment ($/year)")
+    xlabel="Jurisdiction",
+    ylabel="Per-employee underpayment ($ per year)")
+ax.yaxis.set_major_formatter(mticker.StrMethodFormatter("${x:,.0f}"))
+ax.set_ylim(0, max(per_emp) * 1.30)  # headroom so value labels clear the total badge
 
 bars = ax.bar(states, per_emp, color=colors, edgecolor=GRID, linewidth=0.8, width=0.5)
 ax.axhline(0, color=GRID, linewidth=0.5)
@@ -68,8 +72,8 @@ for bar, val, rate in zip(bars, per_emp, rates):
             f"({rate:.1f}% rate)", ha="center", va="center",
             fontsize=8, color=BG, fontweight="bold")
 
-ax.text(0.97, 0.97, f"Total DMV: ${total_dmv/1e6:.1f}M/year",
-        transform=ax.transAxes, ha="right", va="top", fontsize=10,
+ax.text(0.03, 0.97, f"Total DMV: ${total_dmv/1e6:.1f}M/year",
+        transform=ax.transAxes, ha="left", va="top", fontsize=10,
         color=GOLD, fontweight="bold", fontfamily="monospace",
         bbox=dict(boxstyle="round", facecolor=BG2, edgecolor=GOLD, alpha=0.9))
 
@@ -83,7 +87,10 @@ print("✅ Saved figures/05_employer_per_employee_gap.png")
 fig, ax = plt.subplots(figsize=(8, 5))
 apply_dark_style(ax,
     "SUI Trust Fund Shortfall by State (2026)",
-    ylabel="Annual Shortfall ($ Millions)")
+    xlabel="Jurisdiction",
+    ylabel="Annual shortfall ($ millions per year)")
+ax.yaxis.set_major_formatter(mticker.StrMethodFormatter("${x:,.0f}M"))
+ax.set_ylim(0, max(aggregate) * 1.25)
 
 bars = ax.bar(states, aggregate, color=colors, edgecolor=GRID, linewidth=0.8, width=0.5)
 
@@ -92,8 +99,8 @@ for bar, val in zip(bars, aggregate):
             f"${val:.1f}M", ha="center", va="bottom",
             fontsize=11, fontweight="bold", color=FG, fontfamily="monospace")
 
-ax.text(0.97, 0.97, f"Total: ${sum(aggregate):.1f}M/year",
-        transform=ax.transAxes, ha="right", va="top", fontsize=11,
+ax.text(0.03, 0.97, f"Total: ${sum(aggregate):.1f}M/year",
+        transform=ax.transAxes, ha="left", va="top", fontsize=11,
         color=GOLD, fontweight="bold", fontfamily="monospace",
         bbox=dict(boxstyle="round", facecolor=BG2, edgecolor=GOLD, alpha=0.9))
 
@@ -107,7 +114,9 @@ print("✅ Saved figures/06_employer_aggregate_gap.png")
 fig, ax = plt.subplots(figsize=(9, 5))
 apply_dark_style(ax,
     "SUI Taxable Wage Base: Statutory vs. Expected (2026)",
-    ylabel="Taxable Wage Base ($)")
+    xlabel="Jurisdiction",
+    ylabel="Taxable wage base ($ per worker per year)")
+ax.yaxis.set_major_formatter(mticker.StrMethodFormatter("${x:,.0f}"))
 
 x = range(len(states))
 width = 0.38
@@ -128,7 +137,8 @@ for bar, val in zip(bars2, expected):
             f"${val:,.0f}", ha="center", va="bottom", fontsize=9, color=CRIMSON,
             fontfamily="monospace")
 
-legend = ax.legend(facecolor=BG2, edgecolor=GRID, labelcolor=FG, fontsize=9)
+ax.set_ylim(0, max(expected) * 1.22)
+legend = ax.legend(facecolor=BG2, edgecolor=GRID, labelcolor=FG, fontsize=9, loc="upper left")
 
 plt.tight_layout()
 plt.savefig(output_dir / "07_statutory_vs_expected_wage_base.png", dpi=150,

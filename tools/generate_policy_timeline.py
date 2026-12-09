@@ -6,6 +6,7 @@ from the freeze start to 2026. Duration is the entire point.
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+import chart_style  # noqa: F401,E402  (legibility floor for every saved figure)
 import matplotlib.patches as mpatches
 from pathlib import Path
 
@@ -54,7 +55,7 @@ EVENTS = [
     (2018, 5,  "DC raised\n$444", BLUE), # DC WBA raised to $444 — row 5
 ]
 
-fig, ax = plt.subplots(figsize=(13, 7))
+fig, ax = plt.subplots(figsize=(13, 8))
 fig.patch.set_facecolor(BG)
 ax.set_facecolor(BG2)
 
@@ -76,19 +77,19 @@ for i, (label, start, end, color, note) in enumerate(FREEZE_BARS):
 
 # Vertical "TODAY" line
 ax.axvline(2026, color=LIME, linewidth=1.5, linestyle=":", alpha=0.8)
-ax.text(2026.3, len(FREEZE_BARS) - 0.2, "2026", color=LIME, fontsize=9,
-        fontfamily="monospace", fontweight="bold", va="top")
+ax.text(2026, -0.55, "2026", color=LIME, fontsize=9, ha="center",
+        fontfamily="monospace", fontweight="bold", va="bottom")
 
 # Formatting
 ax.set_yticks(y_positions)
 ax.set_yticklabels([b[0] for b in FREEZE_BARS],
                    color=FG, fontsize=9, fontfamily="monospace")
-ax.set_xlim(1988, 2032)
+ax.set_xlim(1988, 2037)  # room for the freeze notes right of 2026
+ax.set_ylim(len(FREEZE_BARS) - 0.4, -0.85)  # inverted: top row first, room for the 2026 tag
 ax.set_xlabel("Year", color=MUTED, fontsize=10)
 ax.tick_params(colors=MUTED, labelsize=9, length=0)
 ax.spines[:].set_color(GRID)
 ax.grid(color=GRID, linewidth=0.5, linestyle="--", alpha=0.5, axis="x")
-ax.invert_yaxis()
 
 # Section dividers
 ax.axhline(2.5, color=GRID, linewidth=0.8, linestyle="-", alpha=0.6)   # between wage bases and benefits
@@ -109,10 +110,10 @@ legend_patches = [
     mpatches.Patch(color=ORANGE,  alpha=0.75, label="Frozen — historical context"),
     mpatches.Patch(color=MUTED,   alpha=0.75, label="Congressional salary"),
 ]
-ax.legend(handles=legend_patches, loc="lower right", facecolor=BG2,
-          edgecolor=GRID, labelcolor=FG, fontsize=8)
+ax.legend(handles=legend_patches, loc="upper center", bbox_to_anchor=(0.5, -0.09),
+          ncol=4, facecolor=BG2, edgecolor=GRID, labelcolor=FG, fontsize=8)
 
-ax.text(0.5, -0.07,
+ax.text(0.5, -0.19,
         "Sources: MD DOL · VA DOL · DC OHR · State DOL statutes · Congress.gov · WSET/MD Compensation Commission",
         transform=ax.transAxes, ha="center", fontsize=7.5, color=MUTED, fontfamily="monospace")
 

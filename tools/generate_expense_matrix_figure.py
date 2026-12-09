@@ -21,6 +21,7 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import chart_style  # noqa: F401,E402  (legibility floor for every saved figure)
 import matplotlib.patches as mpatches
 import numpy as np
 
@@ -136,7 +137,7 @@ def _style_ax(ax):
 
 
 def make_figure(expenses: dict, expenses_child: dict):
-    fig, axes = plt.subplots(3, 1, figsize=(13, 9))
+    fig, axes = plt.subplots(3, 1, figsize=(13, 12))
     fig.patch.set_facecolor(BG)
 
     for i, jur in enumerate(JURISDICTIONS):
@@ -168,14 +169,14 @@ def make_figure(expenses: dict, expenses_child: dict):
             val_c = exp_c.get(cat, 0)
             if val_c == 0:
                 continue
-            ax.barh(-0.65, val_c, left=left_c, height=0.38,
+            ax.barh(-0.7, val_c, left=left_c, height=0.38,
                     color=color, alpha=0.45)
             left_c += val_c
 
         # ── UI benefit line ───────────────────────────────────────
         ax.axvline(ui, color=GREEN, linewidth=2, linestyle="-", zorder=5)
-        ax.text(ui + 6, 0.32, f"UI max\n${ui}/wk", color=GREEN,
-                fontsize=8, va="top", fontweight="bold")
+        ax.text(ui + 6, 0.30, f"UI max ${ui}/wk", color=GREEN,
+                fontsize=8, va="bottom", fontweight="bold")
 
         # ── Total survival cost annotation ────────────────────────
         total = sum(exp.values())
@@ -185,35 +186,33 @@ def make_figure(expenses: dict, expenses_child: dict):
 
         ax.text(total + 10, 0, f"Total: ${total}/wk\nGap: −${gap}",
                 color=CRIMSON, fontsize=8.5, va="center", fontweight="bold")
-        ax.text(total_c + 10, -0.65, f"With child: ${total_c}/wk  (−${gap_c})",
+        ax.text(total_c + 10, -0.7, f"With child: ${total_c}/wk  (−${gap_c})",
                 color=CRIMSON, fontsize=7.5, va="center", alpha=0.75)
 
         # ── Cumulative drain annotation (DC special callout) ──────
         housing_cost = exp.get("housing", 0)
         after_housing = ui - housing_cost
         if after_housing < 0:
-            ax.annotate(
-                f"Housing alone (${housing_cost}) exceeds UI check — already −${abs(after_housing)} before food",
-                xy=(ui, 0.28), xytext=(ui - 200, 0.55),
-                fontsize=7.5, color=CRIMSON,
-                arrowprops=dict(arrowstyle="->", color=CRIMSON, lw=1.2),
-            )
+            ax.text(0, 0.62,
+                f"Housing alone (${housing_cost}) exceeds the UI check: already −${abs(after_housing)} before food",
+                fontsize=7.5, color=CRIMSON, va="center")
         else:
-            ax.text(ui / 2, -0.32,
-                    f"After housing: ${after_housing}/wk left",
-                    color=GOLD, fontsize=7.5, ha="center", va="center",
+            ax.text(0, 0.62,
+                    f"After housing: ${after_housing}/wk left for everything else",
+                    color=GOLD, fontsize=7.5, ha="left", va="center",
                     style="italic")
 
         # ── Y-axis labels ─────────────────────────────────────────
-        ax.set_yticks([0, -0.65])
-        ax.set_yticklabels([f"{short}\n1 adult", f"{short}\n1 adult\n+1 child"],
-                           fontsize=8, color=FG)
-        ax.set_ylim(-1.05, 0.7)
+        ax.set_yticks([0, -0.7])
+        ax.set_yticklabels(["1 adult", "1 adult +\n1 child"], fontsize=8, color=FG)
+        ax.set_ylim(-1.05, 0.85)
 
         # ── X-axis limit ──────────────────────────────────────────
         max_x = max(left, left_c) + 120
         ax.set_xlim(0, max_x)
-        ax.set_xlabel("Weekly cost ($)", fontsize=8, color=MUTED)
+        ax.set_xlabel("Weekly cost ($ per week)", fontsize=8, color=MUTED)
+        ax.set_ylabel("Household", fontsize=8, color=MUTED)
+        ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"${v:,.0f}"))
 
         # ── Panel title ───────────────────────────────────────────
         ax.set_title(
@@ -223,10 +222,10 @@ def make_figure(expenses: dict, expenses_child: dict):
 
         # ── Source note ───────────────────────────────────────────
         if i == 2:
-            ax.text(0, -1.9,
+            ax.text(0, -0.45,
                 "Source: MIT Living Wage Calculator 2024 (livingwage.mit.edu) — 1 adult, no children / 1 adult + 1 child, state-level.\n"
                 "UI Maximum from DOL/state benefit schedules. Expense categories: housing, food, transportation, healthcare, childcare, other necessities.",
-                transform=ax.transAxes, color="#555555", fontsize=7, va="top")
+                transform=ax.transAxes, color=MUTED, fontsize=7, va="top")
 
     # ── Legend ────────────────────────────────────────────────────
     legend_handles = [mpatches.Patch(color=CAT_COLORS[c], alpha=0.88, label=l)
@@ -243,6 +242,7 @@ def make_figure(expenses: dict, expenses_child: dict):
     )
 
     plt.tight_layout(rect=[0, 0.02, 1, 0.97])
+    fig.subplots_adjust(hspace=0.6)
     OUT_PATH.parent.mkdir(exist_ok=True)
     plt.savefig(OUT_PATH, facecolor=BG, bbox_inches="tight", dpi=150)
     plt.close()

@@ -8,6 +8,7 @@ import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+import chart_style  # noqa: F401,E402  (legibility floor for every saved figure)
 import matplotlib.colors as mcolors
 from pathlib import Path
 
@@ -98,8 +99,9 @@ for ax, (label, mat, vmin, vmax, threshold, subtitle) in zip(axes, METRICS):
             # Small "FAIL" label for cells below threshold
             if bad:
                 ax.text(ci, ri + 0.32, "FAIL", ha="center", va="center",
-                        color=CRIMSON, fontsize=6.5, fontweight="bold",
-                        fontfamily="monospace", alpha=0.9)
+                        color=FG, fontsize=6.5, fontweight="bold",
+                        fontfamily="monospace",
+                        bbox=dict(boxstyle="round,pad=0.15", facecolor=CRIMSON, edgecolor="none"))
 
     ax.set_xticks([0, 1, 2])
     ax.set_xticklabels(["2010", "2018", "2026"], color=FG, fontsize=11, fontfamily="monospace")
@@ -109,19 +111,20 @@ for ax, (label, mat, vmin, vmax, threshold, subtitle) in zip(axes, METRICS):
 
     ax.set_title(label, color=LIME, fontsize=12, fontweight="bold",
                  fontfamily="monospace", pad=8)
-    ax.text(0.5, -0.12, subtitle, transform=ax.transAxes, ha="center",
-            fontsize=7, color=MUTED, fontfamily="monospace")
 
     # Colorbar
-    cbar = plt.colorbar(im, ax=ax, orientation="horizontal", pad=0.04, fraction=0.046)
+    cbar = plt.colorbar(im, ax=ax, orientation="horizontal", pad=0.10, fraction=0.046)
     cbar.ax.tick_params(colors=MUTED, labelsize=7)
+    cbar.ax.xaxis.set_major_locator(plt.MaxNLocator(4))  # few ticks so labels never touch
+    import textwrap
+    cbar.set_label("\n".join(textwrap.wrap(subtitle, 34)), fontsize=7, color=MUTED, fontfamily="monospace")
     cbar.outline.set_edgecolor(GRID)
 
     # Threshold line overlay on colorbar
     norm_thresh = (threshold - vmin) / (vmax - vmin)
     cbar.ax.axvline(norm_thresh, color=CRIMSON, linewidth=1.5, linestyle="--")
 
-fig.text(0.5, -0.06,
+fig.text(0.5, -0.10,
          "Source: col_bai_results.json · BEA RPP 2022 · MIT Living Wage Calculator 2024 · DOL Benefit Schedules",
          ha="center", fontsize=7.5, color=MUTED, fontfamily="monospace")
 

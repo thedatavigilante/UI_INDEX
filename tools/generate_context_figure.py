@@ -18,6 +18,7 @@ import json
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import chart_style  # noqa: F401,E402  (legibility floor for every saved figure)
 import matplotlib.ticker as mticker
 import numpy as np
 from pathlib import Path
@@ -104,6 +105,7 @@ def main():
 
     # ── Left panel: unemployment rate trends ──────────────────────────────────
     apply_style(ax_left, "Unemployment Rate: 2010 → 2026")
+    end_labels = []
     for jur, rates in unemp.items():
         abbr   = SHORT.get(jur, jur)
         color  = STATE_COLORS.get(abbr, FG)
@@ -111,19 +113,27 @@ def main():
         ys     = [rates[yr] for yr in xs]
         ax_left.plot(xs, ys, marker="o", linewidth=2.5, markersize=8,
                      label=abbr, color=color)
-        ax_left.annotate(f"{ys[-1]:.1f}%", xy=(xs[-1], ys[-1]),
-                         xytext=(5, 0), textcoords="offset points",
+        end_labels.append((ys[-1], xs[-1], color))
+
+    # End-of-line labels, spread apart so close finishes don't overlap
+    from chart_style import spread_positions
+    span = max(max(r.values()) for r in unemp.values()) - min(min(r.values()) for r in unemp.values())
+    ys_lab = spread_positions([e[0] for e in end_labels], min_gap=span * 0.07)
+    for (yv, xv, color), yl in zip(end_labels, ys_lab):
+        ax_left.annotate(f"{yv:.1f}%", xy=(xv, yv), xytext=(xv + 0.6, yl),
+                         textcoords="data", va="center",
                          color=color, fontsize=9, fontweight="bold")
+    ax_left.set_xlim(min(YEARS) - 0.8, max(YEARS) + 3.2)
 
     ax_left.set_xlabel("Year", color=MUTED, fontsize=10)
-    ax_left.set_ylabel("Unemployment Rate (%)", color=MUTED, fontsize=10)
+    ax_left.set_ylabel("Unemployment rate (% of labor force)", color=MUTED, fontsize=10)
     ax_left.yaxis.set_major_formatter(mticker.FormatStrFormatter("%.1f%%"))
     ax_left.set_xticks(YEARS)
     ax_left.legend(facecolor=BG2, edgecolor=GRID, labelcolor=FG, fontsize=9)
 
     source_note = "Source: BLS LAUS" + ("" if unemp != UNEMP_FALLBACK else " (fallback values)")
-    ax_left.text(0.01, -0.12, source_note, transform=ax_left.transAxes,
-                 color="#555", fontsize=7.5, fontfamily="monospace")
+    ax_left.text(0.01, -0.22, source_note, transform=ax_left.transAxes,
+                 color=MUTED, fontsize=7.5, fontfamily="monospace")
 
     # ── Right panel: federal UI spending per state ────────────────────────────
     apply_style(ax_right, "Federal UI Spending (CFDA 17.225, $M)")
@@ -144,10 +154,11 @@ def main():
                          label=str(yr), color=yr_colors[i], alpha=0.85)
         ax_right.set_xticks(x)
         ax_right.set_xticklabels(states_avail, color=FG)
-        ax_right.set_ylabel("Federal Grants ($M/year)", color=MUTED, fontsize=10)
+        ax_right.set_ylabel("Federal UI grants ($ millions per year)", color=MUTED, fontsize=10)
+        ax_right.set_xlabel("Jurisdiction (bars = 2010, 2018, 2026)", color=MUTED, fontsize=10)
         ax_right.legend(facecolor=BG2, edgecolor=GRID, labelcolor=FG, fontsize=9)
-        ax_right.text(0.01, -0.12, "Source: USASpending.gov CFDA 17.225",
-                      transform=ax_right.transAxes, color="#555",
+        ax_right.text(0.01, -0.22, "Source: USASpending.gov CFDA 17.225",
+                      transform=ax_right.transAxes, color=MUTED,
                       fontsize=7.5, fontfamily="monospace")
     else:
         # Fallback: show documented values with note
@@ -161,11 +172,12 @@ def main():
                          label=str(yr), color=yr_colors[i], alpha=0.85)
         ax_right.set_xticks(x)
         ax_right.set_xticklabels(states_avail, color=FG)
-        ax_right.set_ylabel("Federal Grants ($M/year)", color=MUTED, fontsize=10)
+        ax_right.set_ylabel("Federal UI grants ($ millions per year)", color=MUTED, fontsize=10)
+        ax_right.set_xlabel("Jurisdiction (bars = 2010, 2018, 2026)", color=MUTED, fontsize=10)
         ax_right.legend(facecolor=BG2, edgecolor=GRID, labelcolor=FG, fontsize=9)
-        ax_right.text(0.01, -0.12,
+        ax_right.text(0.01, -0.22,
                       "Source: DOL ETA-2112 estimates (run fetch_usaspending.py for live data)",
-                      transform=ax_right.transAxes, color="#555",
+                      transform=ax_right.transAxes, color=MUTED,
                       fontsize=7.5, fontfamily="monospace")
 
     fig.suptitle(

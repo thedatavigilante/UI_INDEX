@@ -3,6 +3,7 @@ import os
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+import chart_style  # noqa: F401,E402  (legibility floor for every saved figure)
 import matplotlib.ticker as mticker
 import pandas as pd
 from pathlib import Path
@@ -187,9 +188,13 @@ for i, (jurisdiction, label) in enumerate(zip(jurisdictions, labels)):
     row_2026 = sub[sub["Year"] == 2026].iloc[0]
     gap = row_2026["Weekly_Housing"] - row_2026["Max_WBA"]
     mid = (row_2026["Weekly_Housing"] + row_2026["Max_WBA"]) / 2
-    ax.annotate(f"−${gap:.0f}/wk", xy=(2026, mid), xytext=(-38, 0),
-                textcoords="offset points", color=CRIMSON,
-                fontsize=9, fontweight="bold")
+    # Label the 2026 gap to the LEFT of the end points so it never sits on a line.
+    # A negative gap means the benefit now exceeds housing, so say so plainly.
+    gap_txt = f"Short ${gap:,.0f}/wk" if gap > 0 else f"Covers +${-gap:,.0f}/wk"
+    ax.annotate(gap_txt, xy=(2026, mid), xytext=(-10, 0),
+                textcoords="offset points", ha="right", va="center",
+                color=CRIMSON if gap > 0 else color, fontsize=9, fontweight="bold",
+                bbox=dict(boxstyle="round,pad=0.25", facecolor=BG2, edgecolor="none", alpha=0.85))
 
     ax.set_title(label, color=color, fontsize=12, fontweight="bold",
                  fontfamily="monospace")
@@ -198,8 +203,10 @@ for i, (jurisdiction, label) in enumerate(zip(jurisdictions, labels)):
     ax.spines[:].set_color(GRID)
     ax.grid(color=GRID, linewidth=0.5, linestyle="--", alpha=0.6)
 
+    ax.set_xlabel("Year", color=MUTED, fontsize=10)
+    ax.yaxis.set_major_formatter(mticker.StrMethodFormatter("${x:,.0f}"))
     if i == 0:
-        ax.set_ylabel("Weekly Amount ($)", color=MUTED, fontsize=10)
+        ax.set_ylabel("Dollars per week", color=MUTED, fontsize=10)
         legend = ax.legend(facecolor=BG2, edgecolor=GRID, labelcolor=FG,
                            fontsize=8, loc="upper left")
 

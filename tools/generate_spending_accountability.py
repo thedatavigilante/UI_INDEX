@@ -18,6 +18,7 @@ import math
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import chart_style  # noqa: F401,E402  (legibility floor for every saved figure)
 import numpy as np
 from pathlib import Path
 
@@ -135,12 +136,20 @@ def main():
         corr    = np.corrcoef(xs, ys)[0, 1]
         ax.plot(x_line, y_line, color=CRIMSON, linewidth=1.5,
                 linestyle="--", alpha=0.7, label=f"Trend (r={corr:.2f})")
-        if abs(corr) > 0.3:
-            direction = "positive" if corr > 0 else "negative"
-            flag = f"Pattern detected: {direction} correlation (r={corr:.2f})"
-            ax.text(0.02, 0.05, flag, transform=ax.transAxes,
-                    color=ORANGE, fontsize=9, fontfamily="monospace",
-                    bbox=dict(facecolor=BG2, edgecolor=ORANGE, boxstyle="round,pad=0.3"))
+        # Be honest about small samples: with n points, |r| must exceed the
+        # two-tailed 5% critical value before the pattern means anything.
+        n = len(xs)
+        r_crit = {3: .997, 4: .950, 5: .878, 6: .811, 7: .754, 8: .707,
+                  9: .666, 10: .632, 11: .602, 12: .576}.get(n, 2 / np.sqrt(n))
+        direction = "positive" if corr > 0 else "negative"
+        if abs(corr) >= r_crit:
+            flag = f"{direction.capitalize()} correlation: r = {corr:.2f}, n = {n} (significant at 5%)"
+        else:
+            flag = (f"Weak {direction} trend: r = {corr:.2f}, n = {n}.\n"
+                    f"Not statistically significant (needs |r| ≥ {r_crit:.2f}); read as context, not proof.")
+        ax.text(0.5, 0.97, flag, transform=ax.transAxes, ha="center", va="top",
+                color=ORANGE, fontsize=9, fontfamily="monospace",
+                bbox=dict(facecolor=BG2, edgecolor=ORANGE, boxstyle="round,pad=0.3"))
 
     # Legend for states
     from matplotlib.lines import Line2D
@@ -153,19 +162,22 @@ def main():
                markersize=9, label="DC"),
     ]
     ax.legend(handles=legend_els, facecolor=BG2, edgecolor=GRID,
-              labelcolor=FG, fontsize=9, loc="upper right")
+              labelcolor=FG, fontsize=9, loc="center right")
 
-    ax.set_xlabel("Employer/Business Contributions — 2024 cycle ($K)", color=MUTED, fontsize=10)
-    ax.set_ylabel("Federal UI Spending to Member's State ($M)", color=MUTED, fontsize=10)
+    ax.margins(x=0.12)
+    lo, hi = ys.min(), ys.max()
+    ax.set_ylim(lo - (hi - lo) * 0.12, hi + (hi - lo) * 0.45)  # top band holds the note  # keep edge points and their names inside the plot
+    ax.set_xlabel("Employer and business contributions to the member, 2024 cycle ($ thousands)", color=MUTED, fontsize=10)
+    ax.set_ylabel("Federal UI spending in the member's state ($ millions per year)", color=MUTED, fontsize=10)
     ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"${v:,.0f}K"))
     ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"${v:.0f}M"))
 
     spending_src = ("USASpending.gov CFDA 17.225"
                     if load_federal_spending() else "DOL ETA-2112 estimates (fallback)")
     ax.text(
-        0, -0.1,
+        0, -0.14,
         f"FEC data: api.open.fec.gov cycle=2024 | Spending data: {spending_src} | The Data Vigilante",
-        transform=ax.transAxes, color="#555", fontsize=7.5, fontfamily="monospace",
+        transform=ax.transAxes, color=MUTED, fontsize=7.5, fontfamily="monospace",
     )
 
     plt.tight_layout()
