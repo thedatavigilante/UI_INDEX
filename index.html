@@ -7,7 +7,7 @@
 <meta name="description" content="A forensic data audit of unemployment insurance decay across DC, Maryland, and Virginia. Built in one day using AI. The safety net is broken and here's the receipts.">
 <meta name="author" content="Sierra Napier, MPA — The Data Vigilante">
 <meta property="og:title" content="The Stagnant Safety Net — The Data Vigilante">
-<meta property="og:description" content="A forensic audit of unemployment insurance decay across DC, MD, and VA. The safety net is broken and here are the receipts. $601M/year disappearing.">
+<meta property="og:description" content="A forensic audit of unemployment insurance decay across DC, MD, and VA. The safety net is broken and here are the receipts. An estimated $899M/year disappearing.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://thedatavigilante.github.io/UI_INDEX/">
 <meta property="og:image" content="https://thedatavigilante.github.io/UI_INDEX/figures/01_bai_decay_trajectory.png">
@@ -736,7 +736,7 @@
     <strong>Built in one day using AI.</strong> This entire forensic audit — data pipeline, indices,
     13 figures + 11 interactive charts + county GIS map, FEC API integration, political accountability layer, and this portfolio —
     was architected and shipped in a single session using Claude (Anthropic).
-    If the machine can expose a $601M annual shortfall faster than a legislative committee can schedule a hearing,
+    If the machine can expose an estimated $899M annual shortfall faster than a legislative committee can schedule a hearing,
     maybe the problem isn't the technology.
   </p>
 </div>
@@ -863,11 +863,11 @@
     Employers only pay <abbr title="State Unemployment Insurance tax — the payroll tax employers pay on each worker's wages to fund the unemployment system">SUI</abbr> tax on wages <em>up to the statutory cap</em>.
     Maryland's cap: <strong>$8,500 — frozen since 1992</strong>.
     A cap set when the median Maryland wage was around $32,000.
-    It is now $72,800. The math is not complicated.
+    It is now $81,500 (BLS QCEW 2025). The math is not complicated.
     The politics is.
   </p>
   <div class="methodology">
-    <strong>In plain English:</strong> Every employer pays unemployment tax on the first X dollars of each worker's annual wages — not the whole salary. That X is the "taxable wage base." Maryland's has been frozen at $8,500 since 1992. The average Maryland wage is now $72,800. So employers only pay UI tax on the first 11.8 cents of every dollar their workers earn. In 1992, the ratio was 16 cents. No one voted to cut their tax rate — the freeze did it automatically.
+    <strong>In plain English:</strong> Every employer pays unemployment tax on the first X dollars of each worker's annual wages — not the whole salary. That X is the "taxable wage base." Maryland's has been frozen at $8,500 since 1992. The average Maryland wage is now $81,500. So employers only pay UI tax on the first 10.4 cents of every dollar their workers earn. In 1992, the ratio was 26 cents. No one voted to cut their tax rate — the freeze did it automatically.
   </div>
   <img src="figures/02_wbi_stagnation.png" alt="WBI Stagnation">
   <div class="caption">
@@ -878,18 +878,22 @@
 
 <div class="methodology">
   <strong>What this actually means:</strong> A Maryland employer pays SUI tax on the first $8,500 of every worker's wages.
-  On a worker earning $72,800/year, that's a taxable fraction of <code>11.7%</code> —
-  the employer contributes nothing toward the safety net on the other 88% of that paycheck.
+  On a worker earning $81,500/year, that's a taxable fraction of <code>10.4%</code> —
+  the employer contributes nothing toward the safety net on the other 90% of that paycheck.
 </div>
 
 <blockquote class="investigative-take">
   <span class="it-label">// Investigative Take — WBI</span>
-  The formula is elegant in its cruelty: freeze the taxable wage cap while wages grow, and the employer's effective tax rate falls by half — without anyone ever voting to cut it. Maryland employers now pay UI taxes on 11.7% of the average worker's wages; in 1992 it was 26%. The trust fund is starved by inaction compounded over three decades. They just never touched the number. That's how you cut a program without cutting a program.
+  The formula is elegant in its cruelty: freeze the taxable wage cap while wages grow, and the employer's effective tax rate falls by half — without anyone ever voting to cut it. Maryland employers now pay UI taxes on 10.4% of the average worker's wages; in 1992 it was 26%. The trust fund is starved by inaction compounded over three decades. They just never touched the number. That's how you cut a program without cutting a program.
 </blockquote>
+
+<div class="methodology" id="update-2026-12">
+  <strong>Updated December 2026:</strong> wage and employment figures in Chapters 2 and 4 now use the latest annual BLS QCEW data (2025 average annual pay and covered employment), refreshed by the monthly data job. The first edition used estimated 2026 wages ($72,800 for Maryland), which gave a WBI of 11.7% and a $601.3M annual DMV shortfall. With published wages the figures are 10.4% and $899.5M. The method is unchanged. The effective employer tax rates are still documented DOL averages because the DOL file the job used to read has moved, so treat the shortfall as an estimate; the <a href="v2/">version 2 working paper</a> does not use it. See <a href="data/political/employer_contribution_gap.json">employer_contribution_gap.json</a> for every input.
+</div>
 
 <div class="finding">
   <span class="label">// FORENSIC FINDING — CH.2</span>
-  Maryland's $8,500 taxable wage base was set in 1992 when the average Maryland wage was approximately $32,700 — a taxable fraction of 26%. The average wage is now $72,800. The base captures 11.7%. Employers pay zero toward the safety net on the top <strong>88.3%</strong> of the average worker's paycheck. No vote was cast to cut that rate. No vote is needed to keep it cut. The statute sits still and the formula does the rest automatically.
+  Maryland's $8,500 taxable wage base was set in 1992 when the average Maryland wage was approximately $32,700 — a taxable fraction of 26%. The average wage is now $81,500. The base captures 10.4%. Employers pay zero toward the safety net on the top <strong>89.6%</strong> of the average worker's paycheck. No vote was cast to cut that rate. No vote is needed to keep it cut. The statute sits still and the formula does the rest automatically.
 </div>
 
 <!-- Fig 2.2 — SUI Effective Tax Rate Decline -->
@@ -972,17 +976,17 @@
   <div class="sev-cell sev-critical">
     <div class="sev-label">District of Columbia</div>
     <div class="sev-verdict">CRITICAL</div>
-    <div class="sev-detail">BAI 0.85 · −$76/wk housing deficit · Below threshold every year measured · No correction scheduled · WBI 8.0%</div>
+    <div class="sev-detail">BAI 0.85 · −$76/wk housing deficit · Below threshold every year measured · No correction scheduled · WBI 7.0%</div>
   </div>
   <div class="sev-cell sev-severe">
     <div class="sev-label">Maryland</div>
     <div class="sev-verdict">SEVERE</div>
-    <div class="sev-detail">BAI 0.96 · −$20/wk housing deficit · Crossed below threshold · $430 frozen since 2014 · WBI 11.7%</div>
+    <div class="sev-detail">BAI 0.96 · −$20/wk housing deficit · Crossed below threshold · $430 frozen since 2014 · WBI 10.4%</div>
   </div>
   <div class="sev-cell sev-cautionary">
     <div class="sev-label">Virginia</div>
     <div class="sev-verdict">CAUTIONARY</div>
-    <div class="sev-detail">BAI 1.02 · $10/wk above failure · First fix since 2014 via SB 1056 (Jan 2026) · WBI 11.7%</div>
+    <div class="sev-detail">BAI 1.02 · $10/wk above failure · First fix since 2014 via SB 1056 (Jan 2026) · WBI 10.0%</div>
   </div>
 </div>
 
@@ -1154,7 +1158,7 @@
 <!-- ══════════════════════════════════════════════════════════════ -->
 <h2 id="ch4">Chapter 4 — The Trust Fund Shortfall</h2>
 
-<div class="callout-plain">Maryland's unemployment tax cap hasn't moved since 1992 — when gas was $1.05 a gallon. That frozen number costs the DMV region $601 million every single year.</div>
+<div class="callout-plain">Maryland's unemployment tax cap hasn't moved since 1992 — when gas was $1.05 a gallon. That frozen number costs the DMV region an estimated $899 million every single year.</div>
 
 <div class="card">
   <p>
@@ -1165,7 +1169,7 @@
     It is arithmetic.
   </p>
   <div class="methodology">
-    <strong>In plain English:</strong> If Maryland's unemployment tax had simply kept pace with rising wages since 2010 (same percentage, not the same dollar cap), employers would be paying $87.53 more per worker per year into the fund. Multiply that by 2.84 million covered workers and you get $248.6 million per year — just in Maryland. That's money that should be in the trust fund but isn't, because the wage base was frozen while the economy grew around it.
+    <strong>In plain English:</strong> If Maryland's unemployment tax had simply kept pace with rising wages since 2010 (same percentage, not the same dollar cap), employers would be paying $124.40 more per worker per year into the fund. Multiply that by 2.75 million covered workers and you get $342.7 million per year — just in Maryland. That's money that should be in the trust fund but isn't, because the wage base was frozen while the economy grew around it.
   </div>
   <img src="figures/05_employer_per_employee_gap.png" alt="Per-Employee Underpayment">
   <div class="caption">
@@ -1182,19 +1186,19 @@
 
 <div class="stat-row">
   <div class="stat-box gold">
-    <div class="stat-value gold">$601.3M</div>
+    <div class="stat-value gold">$899.5M</div>
     <div class="stat-label">DMV Annual Shortfall</div>
   </div>
   <div class="stat-box">
-    <div class="stat-value">$252.4M</div>
+    <div class="stat-value">$423.9M</div>
     <div class="stat-label">Virginia / Year</div>
   </div>
   <div class="stat-box">
-    <div class="stat-value">$248.6M</div>
+    <div class="stat-value">$342.7M</div>
     <div class="stat-label">Maryland / Year</div>
   </div>
   <div class="stat-box">
-    <div class="stat-value">$100.3M</div>
+    <div class="stat-value">$132.9M</div>
     <div class="stat-label">DC / Year</div>
   </div>
 </div>
@@ -1204,13 +1208,13 @@
   <div class="caption">
     Figure 6 — Annual aggregate trust fund shortfall by state ($ millions).
     Source: <a href="https://www.bls.gov/cew/" target="_blank">BLS QCEW</a> (<abbr title="Workers whose jobs are subject to unemployment insurance taxation — the denominator used to calculate total trust fund impact">covered employment</abbr>) + <a href="https://www.dol.gov/agencies/eta/unemployment-insurance/financing" target="_blank">DOL UI Financial Data</a>.<br>
-    <em>$601.3 million per year, every year, disappearing from the trust fund because of a number that hasn't moved since George H.W. Bush was president.</em>
+    <em>$899.5 million per year, every year, disappearing from the trust fund because of a number that hasn't moved since George H.W. Bush was president.</em>
   </div>
 </div>
 
 <blockquote class="investigative-take">
   <span class="it-label">// Investigative Take — Aggregate Shortfall</span>
-  $601.3 million per year disappears from the tri-state trust fund infrastructure because taxable wage cap denominators sit frozen while the wage numerator climbs. Virginia: $252.4M. Maryland: $248.6M. DC: $100.3M. Scale Maryland's 34-year freeze across time and you are looking at a multi-billion dollar structural drain baked silently into statute. This revenue did not disappear due to economic recession or legislative spending — it was never collected in the first place. The cap froze. The wages didn't. The math is not complicated.
+  $899.5 million per year disappears from the tri-state trust fund infrastructure because taxable wage cap denominators sit frozen while the wage numerator climbs. Virginia: $423.9M. Maryland: $342.7M. DC: $132.9M. Scale Maryland's 34-year freeze across time and you are looking at a multi-billion dollar structural drain baked silently into statute. This revenue did not disappear due to economic recession or legislative spending — it was never collected in the first place. The cap froze. The wages didn't. The math is not complicated.
 </blockquote>
 
 <div class="card">
@@ -1218,20 +1222,20 @@
   <div class="caption">
     Figure 7 — Statutory (frozen) vs. expected (wage-indexed) taxable wage base, 2026.
     Source: State DOL + <a href="https://www.bls.gov/cew/" target="_blank">BLS QCEW</a>.<br>
-    <em>The red bar is what the base would be if it tracked the same ratio to wages it had in 2010. The blue bar is what the law actually says. The gap between them is $601M/year.</em>
+    <em>The red bar is what the base would be if it tracked the same ratio to wages it had in 2010. The blue bar is what the law actually says. The gap between them is $899M/year.</em>
   </div>
 </div>
 
 <blockquote class="investigative-take">
   <span class="it-label">// Investigative Take — Statutory vs. Expected Wage Base</span>
-  The bar gap in Figure 7 makes the policy choice visible in absolute dollar terms. Virginia's wage base should be approximately $17,000 if indexed to maintain its 2010 ratio; the statute says $8,000. Maryland's should be ~$22,000; the statute says $8,500. DC's should be ~$16,000; the statute says $9,000. These gaps were not caused by economic downturns, fiscal crises, or competing budget priorities. They are the direct result of state legislatures declining to update a number. The erosion from 16.3% to 11.7% in Maryland isolates the exact mathematical cause of structural starvation — and it is simply arithmetic.
+  The bar gap in Figure 7 makes the policy choice visible in absolute dollar terms. Virginia's wage base should be approximately $13,400 if indexed to maintain its 2010 ratio; the statute says $8,000. Maryland's should be ~$13,300; the statute says $8,500. DC's should be ~$17,500; the statute says $9,000. These gaps were not caused by economic downturns, fiscal crises, or competing budget priorities. They are the direct result of state legislatures declining to update a number. The erosion from 16.3% to 10.4% in Maryland isolates the exact mathematical cause of structural starvation — and it is simply arithmetic.
 </blockquote>
 
 <div class="finding">
   <span class="label">// FORENSIC FINDING — CH.4</span>
-  Maryland's taxable wage base is now <strong>11.7%</strong> of the average annual wage.
-  In 2010 it was 16.3%. Virginia: from 16.7% to 11.7%.
-  DC: from 13.6% to 8.0%. The trust fund is being systematically starved —
+  Maryland's taxable wage base is now <strong>10.4%</strong> of the average annual wage.
+  In 2010 it was 16.3%. Virginia: from 16.7% to 10.0%.
+  DC: from 13.6% to 7.0%. The trust fund is being systematically starved —
   not by economic downturn, but by a denominator allowed to grow
   while the numerator sits perfectly still.
 </div>
@@ -1263,9 +1267,9 @@
   </p>
   <img src="figures/09_unemployment_context.png" alt="Unemployment Context: Rates 2010–2026 and Federal UI Investment">
   <div class="caption">
-    Figure 9 — Left: State unemployment rate trends 2010–2026. Right: Federal UI administrative grants (CFDA 17.225, $M/year) by state.
+    Figure 9 — Left: State unemployment rate trends 2010–2026 (2026 = October 2026, preliminary). Right: Federal UI administrative grants (CFDA 17.225, $M/year) by state.
     Source: <a href="https://www.bls.gov/lau/" target="_blank">BLS <abbr title="Local Area Unemployment Statistics — the BLS program that produces monthly unemployment rates at the county level">LAUS</abbr></a> + <a href="https://www.usaspending.gov/" target="_blank">USASpending.gov</a>.<br>
-    <em>DC's unemployment rate peaked at 9.9% in 2010 and has declined to 4.1% — yet the maximum benefit is unchanged in real terms. Federal UI grants have not tracked changes in unemployed worker populations across the DMV.</em>
+    <em>DC's unemployment rate peaked at 9.9% in 2010 and stood at 5.4% in October 2026, the highest of any state (BLS LAUS, preliminary) — yet the maximum benefit is unchanged in real terms. Federal UI grants have not tracked changes in unemployed worker populations across the DMV.</em>
   </div>
 </div>
 
@@ -1305,7 +1309,7 @@
 
 <blockquote class="investigative-take">
   <span class="it-label">// Investigative Take — Benefit Adequacy Geographic Distribution</span>
-  DC's BAI of 0.854 is the starkest number on this map: a worker receiving the maximum $444/week benefit still faces a $76/week housing shortfall under HUD Fair Market Rents. Maryland's 0.956 translates to a $20/week gap — every week, indefinitely, regardless of tenure or job loss reason. Virginia's 1.024 is the only jurisdiction that clears 1.0, and it does so by $10. The wage replacement rate compounds the picture: DC replaces only 20.5% of average wages, the lowest in the region, in the highest-cost jurisdiction. The WBI tells the employer side — DC taxes only 8.0% of average wages for UI, the lowest burden ratio in the DMV, while workers in that same jurisdiction face the deepest housing gap. These numbers move together by design: when the wage base is frozen and the benefit cap is frozen, only rents and wages move — and they move up.
+  DC's BAI of 0.854 is the starkest number on this map: a worker receiving the maximum $444/week benefit still faces a $76/week housing shortfall under HUD Fair Market Rents. Maryland's 0.956 translates to a $20/week gap — every week, indefinitely, regardless of tenure or job loss reason. Virginia's 1.024 is the only jurisdiction that clears 1.0, and it does so by $10. The wage replacement rate compounds the picture: DC replaces only 20.5% of average wages, the lowest in the region, in the highest-cost jurisdiction. The WBI tells the employer side — DC taxes only 7.0% of average wages for UI, the lowest burden ratio in the DMV, while workers in that same jurisdiction face the deepest housing gap. These numbers move together by design: when the wage base is frozen and the benefit cap is frozen, only rents and wages move — and they move up.
 </blockquote>
 
 <!-- ══════════════════════════════════════════════════════════════ -->

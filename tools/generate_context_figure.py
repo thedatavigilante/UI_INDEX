@@ -33,11 +33,13 @@ BLUE, ORANGE  = "#4aa8d8", "#F39C12"
 STATE_COLORS  = {"MD": BLUE, "VA": GREEN, "DC": GOLD}
 YEARS         = [2010, 2018, 2026]
 
-# BLS LAUS fallback values (annual average unemployment rates %)
+# BLS LAUS fallback values (unemployment rates %). 2010 and 2018 are annual averages.
+# 2026 is the latest published month, October 2026 (preliminary, seasonally adjusted,
+# https://www.bls.gov/web/laus/laumstrk.htm), until the 2026 annual average is published.
 UNEMP_FALLBACK = {
     "Maryland":             {2010: 7.2, 2018: 4.0, 2026: 3.8},
-    "Virginia":             {2010: 6.6, 2018: 3.3, 2026: 3.2},
-    "District of Columbia": {2010: 9.9, 2018: 5.7, 2026: 4.1},
+    "Virginia":             {2010: 6.6, 2018: 3.3, 2026: 3.6},
+    "District of Columbia": {2010: 9.9, 2018: 5.7, 2026: 5.4},
 }
 SHORT = {"Maryland": "MD", "Virginia": "VA", "District of Columbia": "DC"}
 

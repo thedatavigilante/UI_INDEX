@@ -32,6 +32,7 @@ The pipeline ran on December 9, 2026. What came from live sources and what is st
 |---|---|---|
 | Average annual wage, 2018 and 2026 rows | BLS QCEW (2018 and 2025 annual averages) | ✅ Live. MD $81,500, VA $80,100, DC $128,900 for the 2026 row |
 | Average annual wage, 2010 row | BLS QCEW | ⚠️ Kept prior value (QCEW CSV slices start in 2014) |
+| Covered employment (employer gap) | BLS QCEW 2025 annual average | ✅ Live. MD 2.75M, VA 4.15M, DC 0.74M (new `data/qcew_covered_employment.json`) |
 | CPI-U annual averages | BLS API v2 + FRED | ✅ Live through 2025 |
 | Federal UI grants (CFDA 17.225 / 17.207) | USASpending.gov | ✅ Live |
 | Weekly housing (HUD FMR) | HUD API | ⚠️ Fallback until `HUD_TOKEN` is set |
@@ -39,15 +40,15 @@ The pipeline ran on December 9, 2026. What came from live sources and what is st
 | County income | Census ACS | ⚠️ Fallback until `CENSUS_API_KEY` is set |
 | Max weekly benefit, wage base | State statute | Manual (see Virginia note below) |
 
-**What changed:** with real 2025 wages, Maryland's taxable wage base is now **10.4%** of the average wage (was shown as 11.7% using a placeholder wage), Virginia's **10.0%** and DC's **7.0%**. Narrative figures elsewhere in this README and on the site still use the earlier values until they are recomputed.
+**What changed:** with real 2025 wages, Maryland's taxable wage base is now **10.4%** of the average wage (was shown as 11.7% using a placeholder wage), Virginia's **10.0%** and DC's **7.0%**. The narrative figures on the site and in this README were recomputed with these inputs (see below).
 
 -------------|------------------------------|----------|--------|
-| **DC** | **5.7%** (highest in US) | 0.85 | 🔴 CRITICAL |
-| **Maryland** | **4.1%** | 0.96 | 🔴 BELOW THRESHOLD |
+| **DC** | **5.4%** (highest in US) | 0.85 | 🔴 CRITICAL |
+| **Maryland** | **3.8%** | 0.96 | 🔴 BELOW THRESHOLD |
 | **Virginia** | **3.6%** | 1.02 | 🟡 BARELY ABOVE |
-| **US Average** | **4.2%** (Sep 2026) | — | 🟡 STABLE (NUMBERS ONLY) |
+| **US Average** | **4.0%** (Nov 2026) | — | 🟡 STABLE (NUMBERS ONLY) |
 
-> *Sources: BLS Current Population Survey (Sep 2026), BLS LAUS (Aug 2026, seasonally adjusted). DC, MD, VA rates from bls.gov/lau/.*
+> *Sources: [BLS Employment Situation, November 2026](https://www.bls.gov/news.release/empsit.nr0.htm) (released Dec 4, 2026) for the US rate; [BLS LAUS, October 2026](https://www.bls.gov/web/laus/laumstrk.htm) (preliminary, seasonally adjusted) for DC, MD and VA. November state rates are not yet published; update this table when they are. Earlier edition: DC 5.7%, MD 4.1%, US 4.2% (Sep 2026).*
 
 ---
 
@@ -58,7 +59,7 @@ The pipeline ran on December 9, 2026. What came from live sources and what is st
 | 🔴 **Maryland BAI 2026** | **0.96** | Benefits can't cover rent |
 | 🔴 **DC BAI 2026** | **0.85** | $76/week short on housing |
 | 🟡 **Virginia BAI 2026** | **1.02** | $10/week from failure (SB 1056) |
-| 💰 **DMV Annual Shortfall** | **$601.3M** | Trust fund starved by frozen caps |
+| 💰 **DMV Annual Shortfall** | **~$899.5M** (est.) | Trust fund starved by frozen caps |
 | 🏛️ **MD wage base** | **$8,500** | Frozen since **1992** |
 | 📊 **Political analysis** | **7 members** | $89.9M in committee activity; B:L ratios up to 21:1 |
 
@@ -230,8 +231,8 @@ county map, and data refresh controls. Requires API keys in environment.
 | `figures/02_wbi_stagnation.png` | WBI stagnation — wage base as share of average wage, frozen while wages rise |
 | `figures/03_mipi_clawback.png` | MIPI clawback severity — penalty rate on supplementary earnings |
 | `figures/04_housing_vs_wba_gap.png` | Housing cost vs. benefit gap — weekly survival deficit by state |
-| `figures/05_employer_per_employee_gap.png` | Per-employee underpayment ($84–$157/worker/year) |
-| `figures/06_employer_aggregate_gap.png` | Annual trust fund shortfall ($601.3M/year across DMV) |
+| `figures/05_employer_per_employee_gap.png` | Per-employee underpayment ($102–$179/worker/year) |
+| `figures/06_employer_aggregate_gap.png` | Annual trust fund shortfall (~$899.5M/year across DMV, estimated) |
 | `figures/07_statutory_vs_expected_wage_base.png` | Statutory vs. expected wage base — what employers would pay if the base tracked wages |
 | `figures/08_real_value_index.png` | Real Value Index — frozen benefits vs. inflation-adjusted 2026 value (MD ~$306, VA ~$244, DC ~$335) |
 | `figures/09_unemployment_context.png` | Unemployment rate trends + federal UI spending — who is exposed |
@@ -276,12 +277,13 @@ Maryland and DC operate below the survival threshold with no scheduled correctio
 > **Data verified against live sources, 2026-10-20.** Virginia max WBA: [VEC official announcement](https://vec.virginia.gov/new-weekly-benefit-amounts-effective-january-4-2026). SUI wage bases: [EY Tax News](https://taxnews.ey.com/news/2026-0124-2026-state-unemployment-insurance-taxable-wage-bases). DC max WBA: [DC.gov Unemployment](https://unemployment.dc.gov/page/information-claimants). FEC totals: [FEC.gov](https://www.fec.gov/data/). BLS unemployment rates: [bls.gov/lau](https://www.bls.gov/lau/) (Aug 2026).
 
 ### Employer Contribution Gap
-- **Per-employee underpayment:** $84–$157 per worker, per year
-- **Aggregate trust fund shortfall:** **$601.3M/year** across DMV (using DOL historical effective SUI rates)
-  - Virginia: $252.4M/year
-  - Maryland: $248.6M/year
-  - DC: $100.3M/year
-- **Wage base erosion:** MD base is now 11.7% of average wage (down from 16.3% in 2010); VA 11.7% (down from 16.7%); DC 8.0% (down from 13.6%)
+- **Per-employee underpayment:** $102–$179 per worker, per year (VA $102.16, MD $124.40, DC $179.14)
+- **Aggregate trust fund shortfall:** **~$899.5M/year** across DMV (estimate; effective SUI rates are documented DOL averages until the ETA 204 fetch is restored)
+  - Virginia: $423.9M/year
+  - Maryland: $342.7M/year
+  - DC: $132.9M/year
+- **Wage base erosion:** MD base is now 10.4% of average wage (down from 16.3% in 2010); VA 10.0% (down from 16.7%); DC 7.0% (down from 13.6%)
+- *Updated December 2026 with BLS QCEW 2025 wages and covered employment. First edition (estimated wages): $601.3M total; VA $252.4M, MD $248.6M, DC $100.3M; WBI MD 11.7%, VA 11.7%, DC 8.0%. The v2 working paper does not use a shortfall estimate.*
 
 ### Political Accountability: Who Funds the Freeze
 - **7 members** with UI-relevant committee assignments analyzed using FEC 2023–2024 reporting period data
