@@ -212,7 +212,7 @@ def test_no_unexpected_figures():
 def test_col_bai_results_schema():
     path = DATA / "col_bai_results.json"
     if not path.exists():
-        pytest.skip("col_bai_results.json not yet generated — run col_bai_engine.py")
+        pytest.skip("col_bai_results.json not yet generated — run tools/col_bai_engine.py")
     with open(path) as f:
         data = json.load(f)
     assert "_metadata" in data, "col_bai_results.json missing _metadata"
@@ -230,7 +230,7 @@ def test_col_bai_results_schema():
 def test_col_bai_values_plausible():
     path = DATA / "col_bai_results.json"
     if not path.exists():
-        pytest.skip("col_bai_results.json not yet generated — run col_bai_engine.py")
+        pytest.skip("col_bai_results.json not yet generated — run tools/col_bai_engine.py")
     with open(path) as f:
         data = json.load(f)
     for row in data["data"]:
@@ -249,7 +249,7 @@ def test_col_bai_values_plausible():
 def test_col_bai_expense_breakdown():
     path = DATA / "col_bai_results.json"
     if not path.exists():
-        pytest.skip("col_bai_results.json not yet generated — run col_bai_engine.py")
+        pytest.skip("col_bai_results.json not yet generated — run tools/col_bai_engine.py")
     with open(path) as f:
         data = json.load(f)
     required_cats = {"housing", "food", "transportation", "healthcare", "childcare", "other"}
@@ -267,7 +267,7 @@ def test_col_bai_expense_breakdown():
 def test_bls_metro_cpi_schema():
     path = DATA / "bls_metro_cpi.json"
     if not path.exists():
-        pytest.skip("bls_metro_cpi.json not yet generated — run fetch_bls_metro_cpi.py")
+        pytest.skip("bls_metro_cpi.json not yet generated — run tools/fetch_bls_metro_cpi.py")
     with open(path) as f:
         data = json.load(f)
     assert "_metadata" in data, "bls_metro_cpi.json missing _metadata"
