@@ -588,14 +588,63 @@
   .stat-value.lime { color: var(--lime); }
   .stat-box.lime   { border-top-color: var(--lime); }
 
+  /* ── COL-BAI STAT GRID (Ch.3B) ───────────────────────────────── */
+  .stat-grid { display: flex; gap: 1rem; flex-wrap: wrap; margin: 1.2rem 0; }
+  .stat-sub {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--muted);
+    margin-top: 0.3rem;
+    line-height: 1.4;
+  }
+  .stat-box.warn { border-top-color: var(--gold); }
+  .chart-block { margin: 1.2rem 0; }
+
+  /* ── CHART INVENTORY MATRIX ───────────────────────────────────── */
+  .chart-matrix { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.82rem; }
+  .chart-matrix th {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-bottom: 1px solid var(--border);
+    padding: 0.5rem 0.7rem;
+    text-align: left;
+  }
+  .chart-matrix td {
+    padding: 0.45rem 0.7rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--fg);
+    vertical-align: middle;
+  }
+  .chart-matrix tr:hover td { background: var(--bg3); }
+  .chart-matrix .tick { color: var(--accent); font-family: var(--mono); font-weight: 700; }
+  .chart-matrix .cross { color: var(--muted); font-family: var(--mono); }
+  .chart-matrix .fig-num {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--lime);
+    font-weight: 700;
+  }
+
+  /* ── RESPONSIVE IFRAMES ───────────────────────────────────────── */
+  .iframe-wrap { width: 100%; overflow: hidden; }
+  .iframe-wrap iframe { width: 100%; display: block; }
+
   @media (max-width: 640px) {
     h1 { font-size: 1.4rem; }
     .hero-avatar { width: 80px; height: 80px; }
     .stat-value { font-size: 1.3rem; }
-    nav { gap: 0.2rem; }
+    .stat-sub { font-size: 0.62rem; }
+    nav { gap: 0.2rem; flex-wrap: wrap; }
     .bmc-section { flex-direction: column; }
     .severity-banner { grid-template-columns: 1fr; }
     .lawmaker-table { font-size: 0.78rem; }
+    .stat-grid { flex-direction: column; }
+    .chart-matrix { font-size: 0.72rem; }
+    .card iframe { height: 360px !important; }
+    .iframe-wrap iframe { height: 360px !important; }
   }
 </style>
 </head>
@@ -607,10 +656,15 @@
   <a href="#ch1">BAI</a>
   <a href="#ch2">WBI</a>
   <a href="#ch3">MIPI</a>
+  <a href="#ch3b">COL Cost Gap</a>
   <a href="#ch4">Trust Fund</a>
+  <a href="#ch-exposure">Exposure</a>
   <a href="#county-map">Map</a>
-  <a href="#interactive-charts">Interactive</a>
   <a href="#ch5">FEC</a>
+  <a href="#appendix">Appendix</a>
+  <a href="#interactive-charts">Interactive</a>
+  <a href="#chart-inventory">Charts</a>
+  <a href="#glossary">Glossary</a>
   <a href="political.html">Political Layer</a>
   <a href="methodology.html">Methodology</a>
   <a href="about.html">About</a>
@@ -625,7 +679,7 @@
     <span class="badge b-green">Forensic Audit</span>
     <span class="badge b-gold">Public Data</span>
     <span class="badge b-red">Political Accountability</span>
-    <span class="badge b-blue">DMV 2010–2026</span>
+    <span class="badge b-blue"><abbr title="DC, Maryland, and Virginia — the tri-state region analyzed in this audit">DMV</abbr> 2010–2026</span>
     <span class="badge b-outline">Built in 1 Day · AI-Assisted</span>
   </div>
 
@@ -638,7 +692,7 @@
       <h1>📊 The Stagnant Safety Net</h1>
       <div class="hero-tagline">The Robin Hood of AI &nbsp;·&nbsp; The Data Vigilante</div>
       <div class="hero-subtitle">A Tri-State Forensic Audit of Unemployment Insurance Decay</div>
-      <div class="hero-meta">Sierra Napier, MPA &nbsp;|&nbsp; DC · Maryland · Virginia &nbsp;|&nbsp; 2010 → 2026 &nbsp;|&nbsp; BLS · USDOL · FEC · Census · HUD</div>
+      <div class="hero-meta">Sierra Napier, MPA &nbsp;|&nbsp; DC · Maryland · Virginia &nbsp;|&nbsp; 2010 → 2026 &nbsp;|&nbsp; <abbr title="Bureau of Labor Statistics — the federal agency that publishes wage, employment, and inflation data">BLS</abbr> · USDOL · <abbr title="Federal Election Commission — the agency that regulates campaign finance and publishes all donor and spending data">FEC</abbr> · Census · <abbr title="U.S. Department of Housing and Urban Development — sets annual Fair Market Rents used to define affordable housing costs">HUD</abbr></div>
     </div>
   </div>
 
@@ -653,6 +707,10 @@
     Funded by the same industries that profit from keeping your floor low.
     This isn't a coincidence. <strong style="color:var(--lime)">This is the policy.</strong> Here are the receipts.
   </p>
+
+  <div class="methodology">
+    <strong>What is unemployment insurance (UI)?</strong> When you lose your job through no fault of your own — layoffs, company closures, hours cuts — the government pays you a temporary weekly benefit while you look for work. Every employer pays a small tax on worker wages to fund this system. The amount you receive, how long you can receive it, and what triggers cuts to your check are all set by state law. This audit examines three jurisdictions — DC, Maryland, and Virginia (the DMV region) — and measures whether those laws are working.
+  </div>
 </header>
 
 <!-- ── BMC SUPPORT ─────────────────────────────────────────────── -->
@@ -686,7 +744,7 @@
 <!-- ══════════════════════════════════════════════════════════════ -->
 <!-- CHAPTER 1 -->
 <!-- ══════════════════════════════════════════════════════════════ -->
-<h2 id="ch1">Chapter 1 — Worker Insolvency: The BAI</h2>
+<h2 id="ch1">Chapter 1 — Worker Insolvency: The Benefit Adequacy Index</h2>
 
 <div class="callout-plain">Your unemployment check can't pay your rent — and it hasn't kept pace with housing for sixteen years running.</div>
 
@@ -694,7 +752,7 @@
   <p>
     The <strong><abbr title="Can your UI check cover your rent? Below 1.0 = no.">Benefit Adequacy Index (BAI)</abbr></strong> answers one question:
     <em>can a laid-off worker still pay rent?</em>
-    <code>BAI = Max WBA ÷ Weekly Housing Cost</code>.
+    <code>BAI = Max <abbr title="Weekly Benefit Amount — the maximum dollar amount a state pays an unemployed worker per week">WBA</abbr> ÷ Weekly Housing Cost</code>.
     Below 1.0 is systemic failure — the benefit cannot cover housing alone,
     before food, utilities, childcare, or transportation enter the equation.
   </p>
@@ -704,9 +762,12 @@
     Meanwhile weekly housing costs in Maryland climbed from $295 to $450 —
     a 52% increase. The safety net did not move. The cost of survival did.
   </p>
+  <div class="methodology">
+    <strong>In plain English:</strong> If your unemployment check is $430/week and your cheapest available 2-bedroom apartment runs $450/week, your BAI is 0.956 — below 1.0, which means the safety net has a hole in it. Maryland has been below this threshold since at least 2018. No one voted to put it there; the benefit cap just never moved while rents did.
+  </div>
   <img src="figures/01_bai_decay_trajectory.png" alt="BAI Decay Trajectory 2010–2026">
   <div class="caption">
-    Figure 1 — BAI decay across DC, Maryland, and Virginia (2010–2026). Source: <a href="https://www.bls.gov/cew/" target="_blank">BLS QCEW</a> + <a href="https://www.hud.gov/program_offices/comm_planning/affordablehousing/programs/home/fmr" target="_blank">HUD Fair Market Rents</a> + State DOL benefit schedules.<br>
+    Figure 1 — BAI decay across DC, Maryland, and Virginia (2010–2026). Source: <a href="https://www.bls.gov/cew/" target="_blank">BLS <abbr title="Quarterly Census of Employment and Wages — the BLS dataset tracking wages and employment by industry and geography">QCEW</abbr></a> + <a href="https://www.hud.gov/program_offices/comm_planning/affordablehousing/programs/home/fmr" target="_blank">HUD Fair Market Rents</a> + State DOL benefit schedules.<br>
     <em>Maryland crossed below the 1.0 survival threshold by 2026. Virginia passed SB 1056 in January 2026 (+$52/week, first increase since 2014), bringing BAI to 1.02 — barely above the line. DC was already below threshold in 2010 and has no scheduled correction.</em>
   </div>
 </div>
@@ -741,16 +802,19 @@
 </div>
 
 <!-- ── REAL VALUE INDEX (added 2026-06-12, additive) ── -->
-<h3 style="margin: 2rem 0 0.8rem; font-size:0.78rem; letter-spacing:0.1em; color:var(--muted); text-transform:uppercase;">The Real Value Index — inflation did the cutting</h3>
+<h3 style="margin: 2rem 0 0.8rem; font-size:0.78rem; letter-spacing:0.1em; color:var(--muted); text-transform:uppercase;">The Real Value Index (RVI) — inflation did the cutting</h3>
 <div class="callout-plain">They didn't even have to take a vote. A $430 check frozen since 2014 is worth about <strong style="color:var(--crimson)">$300</strong> today — inflation quietly carved off nearly a third. Virginia froze all the way back in 2008, so its check sank to ~$244 in real money before the 2026 bump.</div>
 <div class="card">
   <p>
-    The <strong>Real Value Index (RVI)</strong> converts each jurisdiction's nominal frozen maximum weekly benefit into 2026 constant dollars using BLS CPI-U cumulative inflation.
+    The <strong><abbr title="Real Value Index — the inflation-adjusted purchasing power of the maximum UI benefit in today's dollars">Real Value Index (RVI)</abbr></strong> converts each jurisdiction's nominal frozen maximum weekly benefit into 2026 constant dollars using BLS <abbr title="Consumer Price Index for All Urban Consumers — the BLS measure of inflation used to track how far a dollar goes over time">CPI-U</abbr> cumulative inflation.
     <code>RVI = Nominal WBA ÷ (1 + Cumulative CPI%)</code>.
     The result is the purchasing power a claimant actually holds — not the number on the check.
     A benefit frozen since 2014 has lost 29% of its real value by 2026.
     A benefit frozen since 2008 has lost 35%. Nobody voted to cut it. The clock did.
   </p>
+  <div class="methodology">
+    <strong>In plain English:</strong> The Real Value Index answers: what is that frozen $430 check actually worth today, after years of inflation? If you haven't gotten a raise in ten years, your purchasing power has fallen — same amount on the paycheck, less you can buy. That's exactly what happened to UI benefits. Maryland's $430 cap was set in 2014; in 2026 dollars, it's worth about $300.
+  </div>
   <img src="figures/08_real_value_index.png" alt="Real Value Index — frozen benefits vs. their real 2026 value">
   <div class="caption">
     Figure 8 — The Real Value Index: what each frozen maximum benefit is actually worth in 2026 dollars.
@@ -764,10 +828,30 @@
   A frozen benefit is not static — it actively loses purchasing power every year inflation runs. Maryland's $430 cap, unchanged since 2014, is worth approximately $300 in today's dollars: a 29% cut with no floor vote and no press conference. Virginia's freeze ran from 2008 to 2026 — long enough to carve 35% off the check's real value before SB 1056 partially corrected it. A freeze is not inaction. It is a passive, unsigned pay cut that compounds every single year the cap sits still.
 </blockquote>
 
+<!-- Fig 1.3 — Slope Chart: Living Wage Coverage Collapse -->
+<h3 style="margin: 2rem 0 0.6rem; font-size:0.78rem; letter-spacing:0.1em; color:var(--muted); text-transform:uppercase;">Fig 1.3 — Living Wage Coverage Collapse: 2010 → 2018 → 2026</h3>
+<div class="callout-plain">Every jurisdiction is declining. The question is only how fast — and whether 50% living-wage coverage (the minimum line) is a floor or a ceiling.</div>
+<div class="chart-block">
+  <img src="figures/16_slope_coverage_collapse.png"
+       alt="Fig 1.3 — Slope chart: Living Wage Coverage collapse 2010–2026"
+       style="max-width:100%; border-radius:4px;">
+  <div class="caption">Fig 1.3 — Living wage coverage (UI max benefit as % of MIT Living Wage) across 2010, 2018, and 2026. Each line = one jurisdiction. Dashed red = 50% adequacy floor. Sources: MIT Living Wage Calculator (2010/2018 retrospective; 2024 published) · DOL benefit schedules · col_bai_results.json</div>
+</div>
+
+<!-- Fig 1.4 — Gauge Panel: BAI vs. Survival Threshold -->
+<h3 style="margin: 2rem 0 0.6rem; font-size:0.78rem; letter-spacing:0.1em; color:var(--muted); text-transform:uppercase;">Fig 1.4 — Benefit Adequacy Gauges — 2026 Snapshot</h3>
+<div class="callout-plain">DC, Maryland, and Virginia — all three gauges sitting in the red or barely above it. The needle doesn't lie.</div>
+<div class="chart-block">
+  <img src="figures/22_bai_gauge.png"
+       alt="Fig 1.4 — Gauge panel: BAI and COL-BAI vs. 1.0 survival threshold, 2026"
+       style="max-width:100%; border-radius:4px;">
+  <div class="caption">Fig 1.4 — Benefit adequacy gauges. Solid needle = BAI (housing-only); dashed needle = COL-BAI (full basket adjusted). Red zone = below threshold (UI check cannot cover rent). Sources: col_bai_results.json · BEA Regional Price Parities 2022.</div>
+</div>
+
 <!-- ══════════════════════════════════════════════════════════════ -->
 <!-- CHAPTER 2 -->
 <!-- ══════════════════════════════════════════════════════════════ -->
-<h2 id="ch2">Chapter 2 — The Corporate Tax Escape: WBI</h2>
+<h2 id="ch2">Chapter 2 — The Corporate Tax Escape: Wage Base Index</h2>
 
 <div class="callout-plain">The cap on what your employer pays into unemployment hasn't moved in over 30 years. Your wages have. Theirs haven't.</div>
 
@@ -776,12 +860,15 @@
     The <strong><abbr title="What % of your wage is actually taxed for UI? Falling = system starves.">Regressive Wage Base Index (WBI)</abbr></strong> is where it gets deliberately boring —
     which is exactly how they want it.
     <code>WBI = Taxable Wage Base ÷ Avg Annual Wage</code>.
-    Employers only pay SUI tax on wages <em>up to the statutory cap</em>.
+    Employers only pay <abbr title="State Unemployment Insurance tax — the payroll tax employers pay on each worker's wages to fund the unemployment system">SUI</abbr> tax on wages <em>up to the statutory cap</em>.
     Maryland's cap: <strong>$8,500 — frozen since 1992</strong>.
     A cap set when the median Maryland wage was around $32,000.
     It is now $72,800. The math is not complicated.
     The politics is.
   </p>
+  <div class="methodology">
+    <strong>In plain English:</strong> Every employer pays unemployment tax on the first X dollars of each worker's annual wages — not the whole salary. That X is the "taxable wage base." Maryland's has been frozen at $8,500 since 1992. The average Maryland wage is now $72,800. So employers only pay UI tax on the first 11.8 cents of every dollar their workers earn. In 1992, the ratio was 16 cents. No one voted to cut their tax rate — the freeze did it automatically.
+  </div>
   <img src="figures/02_wbi_stagnation.png" alt="WBI Stagnation">
   <div class="caption">
     Figure 2 — WBI stagnation. Source: <a href="https://www.dol.gov/agencies/eta/unemployment-insurance/financing" target="_blank">DOL UI Financial Data</a> + <a href="https://www.bls.gov/cew/" target="_blank">BLS QCEW</a> + State DOL statutory wage base schedules.<br>
@@ -805,10 +892,30 @@
   Maryland's $8,500 taxable wage base was set in 1992 when the average Maryland wage was approximately $32,700 — a taxable fraction of 26%. The average wage is now $72,800. The base captures 11.7%. Employers pay zero toward the safety net on the top <strong>88.3%</strong> of the average worker's paycheck. No vote was cast to cut that rate. No vote is needed to keep it cut. The statute sits still and the formula does the rest automatically.
 </div>
 
+<!-- Fig 2.2 — SUI Effective Tax Rate Decline -->
+<h3 style="margin: 2rem 0 0.6rem; font-size:0.78rem; letter-spacing:0.1em; color:var(--muted); text-transform:uppercase;">Fig 2.2 — Effective Employer SUI Tax Rate: The Other Decline</h3>
+<div class="callout-plain">It's not just the wage base that's eroding — the effective SUI tax rate itself has been declining too. Both shrink simultaneously, compounding the trust fund starvation.</div>
+<div class="chart-block">
+  <img src="figures/23_sui_rate_decline.png"
+       alt="Fig 2.2 — SUI Effective Tax Rate decline 2010/2018/2026 for DC, MD, VA"
+       style="max-width:100%; border-radius:4px;">
+  <div class="caption">Fig 2.2 — Effective employer SUI tax rate (total contributions ÷ total taxable wages) at 2010, 2018, and 2026 anchor years. All three jurisdictions show declining rates — compounding the frozen wage base effect. Source: DOL ETA-5159 State UI Financial Data (2026 row uses 2023 latest published year).</div>
+</div>
+
+<!-- Fig 2.3 — Policy Freeze Timeline (Gantt) -->
+<h3 style="margin: 2rem 0 0.6rem; font-size:0.78rem; letter-spacing:0.1em; color:var(--muted); text-transform:uppercase;">Fig 2.3 — Policy Freeze Timeline: How Long Each Cap Has Been Frozen</h3>
+<div class="callout-plain">Maryland's wage base hasn't moved since 1992. That's 34 years. The bar makes the duration visible in a way a sentence cannot.</div>
+<div class="chart-block">
+  <img src="figures/17_policy_freeze_timeline.png"
+       alt="Fig 2.3 — Gantt-style policy freeze timeline 1992–2026"
+       style="max-width:100%; border-radius:4px;">
+  <div class="caption">Fig 2.3 — Gantt-style freeze duration chart. Each bar = how long each UI policy parameter has been frozen. MD taxable wage base: 34 years. VA max benefit: 18 years before SB1056. Congress salary: 17 years. Sources: MD DOL · VA DOL · DC OHR · State DOL statutes · Congress.gov · WSET/MD Compensation Commission.</div>
+</div>
+
 <!-- ══════════════════════════════════════════════════════════════ -->
 <!-- CHAPTER 3 -->
 <!-- ══════════════════════════════════════════════════════════════ -->
-<h2 id="ch3">Chapter 3 — The Poverty Trap: MIPI & Housing Gap</h2>
+<h2 id="ch3">Chapter 3 — The Poverty Trap: Multi-Income Penalty & Housing Gap</h2>
 
 <div class="callout-plain">Drove Uber to make ends meet while on unemployment? The government sees that $250 and takes most of it back out of your check. The system punishes you for surviving.</div>
 
@@ -818,9 +925,12 @@
     does exactly what every think-piece tells them to do: hustle.
     <code>MIPI = (Earnings − Disregard) ÷ Max WBA</code>.
     Earn $250/week in part-time work? The system claws back most of it in benefit reductions.
-    The disregard threshold — the amount you can earn before the penalty kicks in —
+    The <abbr title="The amount of money you can earn while collecting UI without a reduction in benefits — money above this threshold is partially clawed back">disregard threshold</abbr> — the amount you can earn before the penalty kicks in —
     was set decades ago and frozen there. Shocking, I know.
   </p>
+  <div class="methodology">
+    <strong>In plain English:</strong> The disregard threshold is how much extra money you're allowed to earn while on unemployment without losing benefits. In Virginia, it's $100/week. If you pick up a gig shift and make $400 that week, the state takes most of that back out of your check — because you earned $300 over the threshold. The MIPI score tells you how hard the system punishes you for trying to survive while looking for work.
+  </div>
   <img src="figures/03_mipi_clawback.png" alt="MIPI Clawback Severity">
   <div class="caption">
     Figure 3 — MIPI clawback severity across jurisdictions. Source: State DOL benefit calculation schedules + <a href="https://www.dol.gov/agencies/eta/unemployment-insurance" target="_blank">DOL UI Program</a>.<br>
@@ -857,7 +967,7 @@
 </div>
 
 <!-- ── CROSS-INDEX SEVERITY BANNER ───────────────────────────── -->
-<h3 style="margin: 2rem 0 0.8rem; font-size:0.78rem; letter-spacing:0.1em; color:var(--muted); text-transform:uppercase;">Cross-Index Severity Assessment — 2026</h3>
+<h3 style="margin: 2rem 0 0.8rem; font-size:0.78rem; letter-spacing:0.1em; color:var(--muted); text-transform:uppercase;">Cross-Index Severity Assessment — What the Numbers Say Together</h3>
 <div class="severity-banner">
   <div class="sev-cell sev-critical">
     <div class="sev-label">District of Columbia</div>
@@ -877,6 +987,169 @@
 </div>
 
 <!-- ══════════════════════════════════════════════════════════════ -->
+<!-- CHAPTER 3B — COL-BAI & LIVING WAGE GAP                       -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<h2 id="ch3b">Chapter 3B — The Real Cost Gap: What $430/Week Buys in the DMV</h2>
+
+<div class="callout-plain">The housing-only BAI asks one question: does the check cover rent? The Cost-of-Living Adjusted BAI asks the honest question: does it cover anything close to what it actually costs to survive here? When you account for the fact that DC's consumer basket costs 19% more than the national average — food, transportation, healthcare, childcare — the $444 DC benefit looks even worse than it already did.</div>
+
+<div class="card">
+  <p>The <strong><abbr title="Max WBA ÷ (Weekly Housing Cost × BEA Regional Price Parity / 100). Adjusts housing cost by the full consumer basket price level rather than housing alone.">Cost-of-Living Adjusted BAI (COL-BAI)</abbr></strong> uses the Bureau of Economic Analysis <strong>Regional Price Parities (RPP)</strong> — a published index measuring how much the full consumer basket (housing, food, transportation, healthcare, childcare) costs relative to the national average — to adjust the housing cost used in the BAI formula.</p>
+  <p>When DC costs 19% more than the national average for everything, a $444 benefit is worth proportionally less than it looks. The COL-BAI captures that reality.</p>
+  <p><strong>Formula:</strong> <code>COL-BAI = Max WBA ÷ (Weekly Housing × BEA RPP ÷ 100)</code></p>
+  <p style="font-size:0.8rem; color:var(--muted); margin-top:0.4rem;">BEA RPP Source: Bureau of Economic Analysis, Regional Price Parities by State, 2022. National=100.</p>
+</div>
+
+<!-- COL-BAI stat boxes -->
+<div class="stat-grid">
+  <div class="stat-box danger">
+    <div class="stat-label">DC COL-BAI (2026)</div>
+    <div class="stat-value">0.717</div>
+    <div class="stat-sub">BAI 0.854 → COL-BAI 0.717 · BEA RPP 119</div>
+  </div>
+  <div class="stat-box danger">
+    <div class="stat-label">MD COL-BAI (2026)</div>
+    <div class="stat-value">0.883</div>
+    <div class="stat-sub">BAI 0.956 → COL-BAI 0.883 · BEA RPP 108</div>
+  </div>
+  <div class="stat-box warn">
+    <div class="stat-label">VA COL-BAI (2026)</div>
+    <div class="stat-value">0.989</div>
+    <div class="stat-sub">BAI 1.024 → COL-BAI 0.989 · BEA RPP 103</div>
+  </div>
+</div>
+
+<h3 style="margin: 2rem 0 0.6rem; font-size:0.88rem; font-weight:700; color:var(--fg);">The MIT Living Wage Comparison — What Survival Actually Costs</h3>
+
+<div class="card">
+  <p>The <strong>MIT Living Wage Calculator</strong> (<a href="https://livingwage.mit.edu" target="_blank" rel="noopener">livingwage.mit.edu</a>) computes the minimum hourly wage needed to cover a basic survival budget — food, housing, transportation, healthcare, and other necessities — for one adult working full-time (40 hours/week) in a given county or state.</p>
+  <p>The gap between the MIT Living Wage and the maximum UI benefit is not a policy design quirk. It is a quantification of how far the system falls below what it costs to remain housed, fed, and mobile while looking for work.</p>
+</div>
+
+<!-- Living Wage stat boxes -->
+<div class="stat-grid">
+  <div class="stat-box danger">
+    <div class="stat-label">DC Living Wage Gap (2024)</div>
+    <div class="stat-value">−$652/wk</div>
+    <div class="stat-sub">MIT wage $27.40/hr ($1,096/wk) · UI max $444 · Coverage: 40%</div>
+  </div>
+  <div class="stat-box danger">
+    <div class="stat-label">MD Living Wage Gap (2024)</div>
+    <div class="stat-value">−$496/wk</div>
+    <div class="stat-sub">MIT wage $23.15/hr ($926/wk) · UI max $430 · Coverage: 46%</div>
+  </div>
+  <div class="stat-box danger">
+    <div class="stat-label">VA Living Wage Gap (2024)</div>
+    <div class="stat-value">−$430/wk</div>
+    <div class="stat-sub">MIT wage $21.50/hr ($860/wk) · UI max $430 · Coverage: 50%</div>
+  </div>
+</div>
+
+<!-- Historical trend table -->
+<h3 style="margin: 2rem 0 0.6rem; font-size:0.78rem; letter-spacing:0.1em; color:var(--muted); text-transform:uppercase;">Living Wage Coverage Trend — 2010 / 2018 / 2026</h3>
+<div style="overflow-x:auto;">
+<table class="lawmaker-table" style="width:100%; border-collapse:collapse; font-size:0.8rem;">
+  <thead>
+    <tr style="border-bottom:1px solid var(--grid); color:var(--muted);">
+      <th style="text-align:left; padding:0.4rem 0.6rem;">Jurisdiction</th>
+      <th style="text-align:center; padding:0.4rem;">2010 BAI</th>
+      <th style="text-align:center; padding:0.4rem;">2010 Coverage</th>
+      <th style="text-align:center; padding:0.4rem;">2018 BAI</th>
+      <th style="text-align:center; padding:0.4rem;">2018 Coverage</th>
+      <th style="text-align:center; padding:0.4rem;">2026 BAI</th>
+      <th style="text-align:center; padding:0.4rem;">2026 Coverage</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr style="border-bottom:1px solid var(--grid);">
+      <td style="padding:0.4rem 0.6rem; font-weight:700; color:var(--crimson);">DC</td>
+      <td style="text-align:center; padding:0.4rem;">0.945</td>
+      <td style="text-align:center; padding:0.4rem; color:var(--gold);">54%</td>
+      <td style="text-align:center; padding:0.4rem;">0.965</td>
+      <td style="text-align:center; padding:0.4rem; color:var(--gold);">54%</td>
+      <td style="text-align:center; padding:0.4rem; color:var(--crimson);">0.854</td>
+      <td style="text-align:center; padding:0.4rem; color:var(--crimson);">40%</td>
+    </tr>
+    <tr style="border-bottom:1px solid var(--grid);">
+      <td style="padding:0.4rem 0.6rem; font-weight:700; color:var(--gold);">MD</td>
+      <td style="text-align:center; padding:0.4rem; color:var(--lime);">1.458</td>
+      <td style="text-align:center; padding:0.4rem; color:var(--lime);">77%</td>
+      <td style="text-align:center; padding:0.4rem; color:var(--gold);">1.162</td>
+      <td style="text-align:center; padding:0.4rem; color:var(--gold);">60%</td>
+      <td style="text-align:center; padding:0.4rem; color:var(--crimson);">0.956</td>
+      <td style="text-align:center; padding:0.4rem; color:var(--crimson);">46%</td>
+    </tr>
+    <tr>
+      <td style="padding:0.4rem 0.6rem; font-weight:700; color:var(--lime);">VA</td>
+      <td style="text-align:center; padding:0.4rem; color:var(--lime);">1.400</td>
+      <td style="text-align:center; padding:0.4rem; color:var(--lime);">74%</td>
+      <td style="text-align:center; padding:0.4rem; color:var(--gold);">1.096</td>
+      <td style="text-align:center; padding:0.4rem; color:var(--gold);">58%</td>
+      <td style="text-align:center; padding:0.4rem; color:var(--gold);">1.024</td>
+      <td style="text-align:center; padding:0.4rem; color:var(--gold);">50%</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<p style="font-size:0.75rem; color:var(--muted); margin-top:0.4rem;">Coverage = UI max benefit as % of MIT Living Wage (1 adult, full-time). MIT 2010/2018 values are retrospective estimates from archived MIT data; 2024 is published. BAI = housing-only measure; Coverage = full survival basket.</p>
+
+<!-- Figure 14 -->
+<div class="chart-block">
+  <img src="figures/14_col_bai_comparison.png"
+       alt="Figure 14 — COL-BAI vs BAI comparison, Living Wage Gap, and Coverage Trend"
+       style="max-width:100%; border-radius:4px;">
+  <div class="caption">Figure 14 — COL-BAI vs BAI (Panel A); Weekly Living Wage Gap, 2010–2026 (Panel B); Living Wage Coverage trend (Panel C). Sources: BEA Regional Price Parities 2022; MIT Living Wage Calculator 2024; DOL benefit schedules.</div>
+</div>
+
+<!-- Figure 15: Expense Category Matrix -->
+<h3 style="margin: 2rem 0 0.6rem; font-size:0.78rem; letter-spacing:0.1em; color:var(--muted); text-transform:uppercase;">Expense Category Breakdown — Where the Check Goes</h3>
+<div class="callout-plain">DC's UI check runs out before food. Housing alone ($476/wk) exceeds the $444 maximum benefit — the claimant is already $32 in the red before a single other expense enters the equation.</div>
+<div class="chart-block">
+  <img src="figures/15_expense_matrix.png"
+       alt="Figure 15 — Weekly expense categories vs. UI maximum benefit by jurisdiction"
+       style="max-width:100%; border-radius:4px;">
+  <div class="caption">Figure 15 — Weekly expense categories (MIT Living Wage methodology) stacked against the UI maximum benefit floor for DC, Maryland, and Virginia. Sources: MIT Living Wage Calculator 2024; DOL benefit schedules; BEA RPP 2022.</div>
+</div>
+
+<div class="card" style="padding:0;">
+  <div style="border:1px solid var(--border); border-radius:3px; overflow:hidden;">
+    <iframe src="interactive/fig14_expense_matrix.html" width="100%" height="520" frameborder="0" loading="lazy"
+      title="Expense Category Matrix — Interactive Scenario Toggle"></iframe>
+  </div>
+  <div class="caption" style="padding:0.5rem 1rem 0.8rem;">Figure 15 (Interactive) — Toggle between 1 Adult and 1 Adult + 1 Child scenarios. Dotted green lines show UI maximum benefit floors (DC $444, MD/VA $430).</div>
+</div>
+
+<!-- Fig 3B.3 — Waterfall: Cumulative Expense Drain -->
+<h3 style="margin: 2rem 0 0.6rem; font-size:0.78rem; letter-spacing:0.1em; color:var(--muted); text-transform:uppercase;">Fig 3B.3 — Waterfall: Where the Check Goes (Expense Drain)</h3>
+<div class="callout-plain">DC's UI check runs out at housing. Before food. Before transportation. Before healthcare. The waterfall makes that visible as a running balance — and the balance goes negative before step one is complete.</div>
+<div class="chart-block">
+  <img src="figures/25_waterfall_expense_drain.png"
+       alt="Fig 3B.3 — Waterfall chart: cumulative expense drain from UI max benefit, 2026"
+       style="max-width:100%; border-radius:4px;">
+  <div class="caption">Fig 3B.3 — Starting at the UI maximum benefit and subtracting each expense category in sequence. DC goes negative at housing alone (−$32/wk before food). MD balance after all categories: −$245/wk. VA: −$183/wk. Source: MIT Living Wage Calculator 2024 · DOL benefit schedules · col_bai_results.json</div>
+</div>
+
+<!-- Fig 3B.5 — Heatmap: Benefit Adequacy 3×3 Grid -->
+<h3 style="margin: 2rem 0 0.6rem; font-size:0.78rem; letter-spacing:0.1em; color:var(--muted); text-transform:uppercase;">Fig 3B.5 — Benefit Adequacy Heatmap — 3 Jurisdictions × 3 Years</h3>
+<div class="callout-plain">Every cell is getting redder. The temporal decline and cross-state comparison in one glance — no axis-reading required.</div>
+<div class="chart-block">
+  <img src="figures/19_adequacy_heatmap.png"
+       alt="Fig 3B.5 — Heatmap: BAI, COL-BAI, and Living Wage Coverage across DC/MD/VA × 2010/2018/2026"
+       style="max-width:100%; border-radius:4px;">
+  <div class="caption">Fig 3B.5 — Three 3×3 heatmaps (rows = jurisdictions, cols = anchor years). Green → gold → red = adequate → marginal → critical. Left: BAI; Center: COL-BAI; Right: Living Wage Coverage %. Source: col_bai_results.json · MIT Living Wage 2024.</div>
+</div>
+
+<blockquote class="investigative-take">
+  <span class="it-label">// Investigative Take — COL-BAI &amp; Living Wage Gap</span>
+  The housing-only BAI was already damning. The COL-adjusted picture is worse. DC's benefit covers 72% of the COL-adjusted housing cost — and only 40% of what MIT calculates as the bare minimum to survive as one adult in the DC metro. That means a laid-off DC worker receiving the maximum benefit is $652/week below survival, every single week, before accounting for any savings erosion. Maryland is $496/week short. Virginia is $430/week short. These are not edge cases or statistical artifacts. They are the mathematical result of benefit caps that have been frozen for over a decade while housing costs, food prices, transportation, and healthcare have continued compounding. The living wage gap has nearly doubled since 2010 in all three jurisdictions. The system was inadequate then. It is structurally disqualifying now.
+</blockquote>
+
+<div class="finding">
+  <span class="label">// FORENSIC FINDING — CH.3B</span>
+  Housing-only BAI understates the problem. When priced against the full survival basket — MIT Living Wage methodology — the maximum UI benefit in the DMV covers between 40% and 50% of what one adult needs to survive. The other 50–60% comes from savings depletion, debt accumulation, or family support. That shortfall has been growing for 15 years.
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
 <!-- CHAPTER 4 -->
 <!-- ══════════════════════════════════════════════════════════════ -->
 <h2 id="ch4">Chapter 4 — The Trust Fund Shortfall</h2>
@@ -891,6 +1164,9 @@
     The difference is the structural shortfall. It is not speculative.
     It is arithmetic.
   </p>
+  <div class="methodology">
+    <strong>In plain English:</strong> If Maryland's unemployment tax had simply kept pace with rising wages since 2010 (same percentage, not the same dollar cap), employers would be paying $87.53 more per worker per year into the fund. Multiply that by 2.84 million covered workers and you get $248.6 million per year — just in Maryland. That's money that should be in the trust fund but isn't, because the wage base was frozen while the economy grew around it.
+  </div>
   <img src="figures/05_employer_per_employee_gap.png" alt="Per-Employee Underpayment">
   <div class="caption">
     Figure 5 — Per-employee structural underpayment ($/worker/year).
@@ -927,7 +1203,7 @@
   <img src="figures/06_employer_aggregate_gap.png" alt="Aggregate Trust Fund Shortfall">
   <div class="caption">
     Figure 6 — Annual aggregate trust fund shortfall by state ($ millions).
-    Source: <a href="https://www.bls.gov/cew/" target="_blank">BLS QCEW</a> (covered employment) + <a href="https://www.dol.gov/agencies/eta/unemployment-insurance/financing" target="_blank">DOL UI Financial Data</a>.<br>
+    Source: <a href="https://www.bls.gov/cew/" target="_blank">BLS QCEW</a> (<abbr title="Workers whose jobs are subject to unemployment insurance taxation — the denominator used to calculate total trust fund impact">covered employment</abbr>) + <a href="https://www.dol.gov/agencies/eta/unemployment-insurance/financing" target="_blank">DOL UI Financial Data</a>.<br>
     <em>$601.3 million per year, every year, disappearing from the trust fund because of a number that hasn't moved since George H.W. Bush was president.</em>
   </div>
 </div>
@@ -960,6 +1236,16 @@
   while the numerator sits perfectly still.
 </div>
 
+<!-- Fig 4.4 — Dual-Axis: SUI Rate × Wage Base Erosion -->
+<h3 style="margin: 2rem 0 0.6rem; font-size:0.78rem; letter-spacing:0.1em; color:var(--muted); text-transform:uppercase;">Fig 4.4 — Trust Fund Double-Erosion: SUI Rate AND Wage Base Both Declining</h3>
+<div class="callout-plain">It's not one problem. Both the effective employer tax rate and the wage fraction that's taxable are declining simultaneously — compounding the trust fund starvation at every level.</div>
+<div class="chart-block">
+  <img src="figures/24_sui_wagbase_dual.png"
+       alt="Fig 4.4 — Dual-axis: SUI effective rate (left) and wage base as % of avg wage (right), 2010/2018/2026"
+       style="max-width:100%; border-radius:4px;">
+  <div class="caption">Fig 4.4 — Three-panel dual-axis chart (one per jurisdiction). Left axis: effective SUI employer tax rate. Right axis: taxable wage base as % of average annual wage (WBI). Both trend lines decline across all three states — simultaneous compression from two directions. Sources: DOL ETA-5159 (SUI rates) · BLS QCEW (avg wages) · State DOL (wage base statutes).</div>
+</div>
+
 <!-- ══════════════════════════════════════════════════════════════ -->
 <!-- UNEMPLOYMENT CONTEXT — Figure 09 -->
 <!-- ══════════════════════════════════════════════════════════════ -->
@@ -969,7 +1255,7 @@
 
 <div class="card">
   <p>
-    Figure 9 presents a dual-panel context view: state unemployment rate trajectories from 2010 through 2026 (left) alongside federal UI administrative grant allocations under CFDA 17.225 (right).
+    Figure 9 presents a dual-panel context view: state unemployment rate trajectories from 2010 through 2026 (left) alongside federal UI administrative grant allocations under <abbr title="Federal UI administrative grant program — the specific federal funding code for unemployment insurance administration grants to states">CFDA 17.225</abbr> (right).
     Together these panels establish the human scale of the system being audited —
     how many workers are exposed across each jurisdiction, and whether the federal infrastructure investment
     that administers their benefits has tracked that exposure over time.
@@ -978,7 +1264,7 @@
   <img src="figures/09_unemployment_context.png" alt="Unemployment Context: Rates 2010–2026 and Federal UI Investment">
   <div class="caption">
     Figure 9 — Left: State unemployment rate trends 2010–2026. Right: Federal UI administrative grants (CFDA 17.225, $M/year) by state.
-    Source: <a href="https://www.bls.gov/lau/" target="_blank">BLS LAUS</a> + <a href="https://www.usaspending.gov/" target="_blank">USASpending.gov</a>.<br>
+    Source: <a href="https://www.bls.gov/lau/" target="_blank">BLS <abbr title="Local Area Unemployment Statistics — the BLS program that produces monthly unemployment rates at the county level">LAUS</abbr></a> + <a href="https://www.usaspending.gov/" target="_blank">USASpending.gov</a>.<br>
     <em>DC's unemployment rate peaked at 9.9% in 2010 and has declined to 4.1% — yet the maximum benefit is unchanged in real terms. Federal UI grants have not tracked changes in unemployed worker populations across the DMV.</em>
   </div>
 </div>
@@ -993,8 +1279,691 @@
 <!-- ══════════════════════════════════════════════════════════════ -->
 <h2 id="county-map">Geographic Distribution — Benefit Adequacy by County</h2>
 
-<div class="callout-plain">Two of three DMV jurisdictions cannot cover housing on maximum UI benefits. DC's BAI of 0.854 means even a worker receiving the full $444/week benefit faces a $76 weekly housing shortfall. Maryland's $430 cap falls $20/week short of a 2-bedroom FMR. These are not marginal misses — they are structural failures built into the statutory benefit caps.</div>
+<div class="callout-plain">Two of three DMV jurisdictions cannot cover housing on maximum UI benefits. DC's BAI of 0.854 means even a worker receiving the full $444/week benefit faces a $76 weekly housing shortfall. Maryland's $430 cap falls $20/week short of a 2-bedroom <abbr title="Fair Market Rent — HUD's published estimate of what a 2-bedroom apartment costs to rent in a given metro area">FMR</abbr>. These are not marginal misses — they are structural failures built into the statutory benefit caps.</div>
 
 <div class="card">
   <p>
     The interactive choropleth shows the Benefit Adequacy Index (BAI) — the ratio of maximum weekly
+    UI benefits to the 2-bedroom Fair Market Rent — applied to every county in the DMV region.
+    Counties are colored by their state's BAI: crimson where benefits cannot cover housing, gold where
+    they barely pass. Hover over any county to see the full policy picture: housing gap, <abbr title="The percentage of a worker's previous average wages that the maximum UI benefit replaces — a low rate means UI covers only a fraction of what you were earning">wage replacement rate</abbr>, WBI (the share of wages taxable for UI), and the per-worker annual SUI gap.
+    The map makes visible what state averages compress: the safety net floor was set without reference
+    to local housing markets, and the damage is geographically concentrated in the communities
+    already carrying the region's highest cost burden.
+  </p>
+  <div style="border:1px solid var(--border); border-radius:4px; overflow:hidden; min-height:400px;">
+    <iframe src="maps/dmv_counties.html" width="100%" height="600" frameborder="0" loading="lazy"
+      title="DMV County Benefit Adequacy Index — hover for details"></iframe>
+  </div>
+  <div class="caption">
+    Benefit Adequacy Index (BAI = Max UI Benefit ÷ Weekly Housing Cost) across DC, Maryland, and Virginia — hover over any county for the full policy breakdown.
+    Sources: <a href="https://www.bls.gov/cpi/" target="_blank">BLS CPI-U</a> · <a href="https://www.huduser.gov/portal/dataset/fmr-api.html" target="_blank">HUD Fair Market Rents (2-BR FMR)</a> · State DOL statutes · employer_contribution_gap.json.
+    Generated by <code>generate_county_map.py</code> using Folium / Leaflet.js.<br>
+    <em>Interactive choropleth — zoom and pan freely. Below 1.0 = benefits cannot cover housing. Tooltip shows BAI, housing gap, replacement rate, WBI, and per-worker SUI gap.</em>
+  </div>
+</div>
+
+<blockquote class="investigative-take">
+  <span class="it-label">// Investigative Take — Benefit Adequacy Geographic Distribution</span>
+  DC's BAI of 0.854 is the starkest number on this map: a worker receiving the maximum $444/week benefit still faces a $76/week housing shortfall under HUD Fair Market Rents. Maryland's 0.956 translates to a $20/week gap — every week, indefinitely, regardless of tenure or job loss reason. Virginia's 1.024 is the only jurisdiction that clears 1.0, and it does so by $10. The wage replacement rate compounds the picture: DC replaces only 20.5% of average wages, the lowest in the region, in the highest-cost jurisdiction. The WBI tells the employer side — DC taxes only 8.0% of average wages for UI, the lowest burden ratio in the DMV, while workers in that same jurisdiction face the deepest housing gap. These numbers move together by design: when the wage base is frozen and the benefit cap is frozen, only rents and wages move — and they move up.
+</blockquote>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- CHAPTER 5 -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<h2 id="ch5">Chapter 5 — Who Funds the Freeze</h2>
+
+<div class="methodology">
+  <strong>Understanding the campaign finance data:</strong> The FEC (Federal Election Commission) requires all federal candidates to report who donates to their campaigns and how much. This data is public. A PAC (Political Action Committee) is an organization that collects money from businesses, unions, or individuals and donates it collectively to candidates. Schedule A is the FEC form that lists individual itemized contributions of $200 or more. When we say "business contributions," we mean donations from corporate PACs and individuals whose employer or industry we identified as business-linked. "Labor contributions" means union PACs and labor-affiliated donors. The imbalance between these two categories is the story.
+</div>
+
+<div class="callout-plain">The legislators who control your unemployment benefits raised $89.9M in committee activity — and once David Trone's $63.8M in total receipts are correctly removed, $27.0M is true outside money. Not one labor-affiliated <abbr title="Political Action Committee — an organization that pools campaign contributions and donates them to candidates">PAC</abbr> contribution above $500 reached Hoyer, Kaine, or Warner. The workers whose benefits they set aren't in the donor file. Follow the money.</div>
+
+<div class="methodology" style="margin-bottom:1rem;">
+  <strong>⚠ A note on these numbers:</strong> The raw FEC categorization is misleading in three specific ways (self-funding contamination, weak business/labor coverage, no cycle normalization). Rather than hide that, the <a href="political.html">Political Layer page</a> shows a four-view comparison matrix — raw, self-funding-corrected, verified business-to-labor, and per-month normalized — with every caveat labeled. <strong>That transparency is the point.</strong>
+</div>
+
+<p style="color:#aaa; font-size:0.93rem; margin-bottom:1rem; line-height:1.7;">
+  Here is where it stops being an economics paper and starts being an accountability document.
+  Seven legislators on UI-relevant committees were analyzed for their 2024 FEC campaign finance profiles.
+  These are the people who vote on benefit caps, taxable wage bases, and disregard thresholds.
+  Let's talk about who's buying their attention.
+</p>
+
+<div class="methodology" style="border-left-color:var(--crimson);">
+  <strong>★ Raw view — read with the caveat.</strong> Figures 11–13 show the <em>uncorrected</em> FEC data. The categorization keys on contributor names and captures only a sliver of each member's money, the self-funding tally over-counts joint-committee transfers, and cycles aren't normalized. The honest, corrected reading is the four-view comparison matrix on the <a href="political.html">Political Layer page</a>. Pipeline fix tracked in <a href="OPTIMIZATIONS.md">OPTIMIZATIONS.md</a> #23–29.
+</div>
+
+<!-- Figure 10: Spending Accountability Matrix — FEC vs. federal UI investment -->
+<div class="card">
+  <p>
+    Figure 10 maps the accountability question spatially: employer and business campaign contributions
+    received by each lawmaker (X-axis) plotted against the proportional federal UI grant dollars
+    directed to their home state per unemployed worker (Y-axis).
+    Each point is a committee member with direct jurisdiction over UI benefit caps, wage bases,
+    and disregard thresholds. The trend line is the accountability layer.
+  </p>
+  <img src="figures/10_spending_accountability.png" alt="Spending Accountability: Employer Money vs. Federal UI Investment">
+  <div class="caption">
+    Figure 10 — Spending Accountability Matrix: employer/business campaign contributions (X-axis) vs. federal UI grants directed to the member's state per unemployed worker (Y-axis). Each point = one DMV lawmaker, colored by state.
+    Source: <a href="https://api.open.fec.gov" target="_blank">FEC Open API v1</a> + <a href="https://www.usaspending.gov/" target="_blank">USASpending.gov</a> CFDA 17.225.<br>
+    <em>Trend line shown where ≥3 data points are available. Pattern: lawmakers receiving more employer/business money represent states drawing proportionally less federal UI investment per unemployed worker.</em>
+  </div>
+</div>
+
+<blockquote class="investigative-take">
+  <span class="it-label">// Investigative Take — Spending Accountability</span>
+  Figure 10 establishes a traceable covariation pattern: committee members who receive higher volumes of employer-linked contributions represent states that receive proportionally less federal UI investment per unemployed worker. This is not a smoking gun — it is a document. The data does not prove causation. It documents a structural alignment that any constituent should be able to see and demand an explanation for. The trend line exists. The workers whose benefits these members set do not appear in the donor file at the $500+ threshold analyzed. That absence is itself data.
+</blockquote>
+
+<!-- Figures 11–13: Campaign Finance Profiles (Raw FEC Views) -->
+<div class="card">
+  <p>
+    Figure 11 shows raw total campaign receipts for each UI-relevant committee member across the 2024 FEC cycle.
+    Total receipts are the entry point — the headline number before any correction for self-funding,
+    cycle normalization, or categorical breakdown. Read in conjunction with Figures 12 and 13.
+  </p>
+  <img src="figures/11_fec_total_receipts.png" alt="FEC Total Receipts by Member">
+  <div class="caption">
+    <span style="color:var(--crimson);">★</span> Figure 11 <span style="color:var(--crimson);">(raw view)</span> — Total campaign receipts by UI committee member, 2024 cycle (FEC API).
+    Source: <a href="https://api.open.fec.gov" target="_blank">FEC Open API v1</a>, cycle=2024, Schedule F3 summaries.<br>
+    <em>$89.9M in total committee activity across 7 members ($27.0M excluding Trone's $63.8M total receipts). David Trone, co-founder of Total Wine &amp; More, sat on Ways and Means while self-funding 97.7% of his campaign. Mark Warner and Chris Van Hollen are 2026/2028 candidates — their figures reflect off-cycle fundraising, not 2024 election activity. Scale matters.</em>
+  </div>
+</div>
+
+<blockquote class="investigative-take">
+  <span class="it-label">// Investigative Take — Total Receipts</span>
+  $89.9M in committee-level fundraising — but $63.8M of that is David Trone self-funding, which distorts the aggregate. Strip Trone and the operative total is $27.0M in outside money raised by six lawmakers who jointly set the policy environment for UI benefit caps, taxable wage bases, and disregard thresholds. The scale of the headline number matters less than its composition. That composition is the subject of Figures 12 and 13.
+</blockquote>
+
+<div class="card">
+  <p>
+    Figure 12 breaks total receipts into business-linked vs. labor-linked itemized contributions
+    at the ≥$500 threshold (Schedule A). This is the structural donor comparison — the dollar imbalance
+    between the industries that benefit from frozen benefit caps and the workers who bear the cost of them.
+  </p>
+  <img src="figures/12_fec_business_vs_labor.png" alt="Business vs Labor Contributions">
+  <div class="caption">
+    <span style="color:var(--crimson);">★</span> Figure 12 <span style="color:var(--crimson);">(raw view)</span> — Business vs. labor itemized contributions (Schedule A, ≥$500, 2024 cycle).
+    Source: <a href="https://api.open.fec.gov" target="_blank">FEC Open API v1</a>.<br>
+    <em>Business contributions dominate where labor is absent. Trone, Warner, and Kaine show near-zero itemized labor contributions at the $500+ threshold analyzed.</em>
+  </div>
+</div>
+
+<blockquote class="investigative-take">
+  <span class="it-label">// Investigative Take — Business vs. Labor</span>
+  Not one labor-affiliated PAC contribution above $500 appears for Steny Hoyer, Tim Kaine, or Mark Warner in the 2024 cycle. The workers whose benefit caps these members set are absent from the donor file at this threshold. Business contributions dominate every committee member's itemized ledger. The imbalance is not subtle — it is structural. It is not a bug in the fundraising system; it is a feature of who has organized money and who does not.
+</blockquote>
+
+<div class="card">
+  <p>
+    Figure 13 converts the dollar totals from Figure 12 into percentage composition — showing the fractional
+    breakdown of itemized contributions by source type (individual, PAC, business-pattern keyword match).
+    This view normalizes for member fundraising scale and makes the structural donor mix visible across the committee.
+  </p>
+  <img src="figures/13_fec_contribution_mix.png" alt="Contribution Source Mix">
+  <div class="caption">
+    <span style="color:var(--crimson);">★</span> Figure 13 <span style="color:var(--crimson);">(raw view)</span> — Contribution source mix as % of itemized total (individual / PAC / business), 2024 cycle.
+    Source: <a href="https://api.open.fec.gov" target="_blank">FEC Open API v1</a>, Schedule A categorized by contributor name pattern.<br>
+    <em>Categorization uses keyword matching on contributor names — see limitations. For production use, FEC official industry codes are more reliable.</em>
+  </div>
+</div>
+
+<blockquote class="investigative-take">
+  <span class="it-label">// Investigative Take — Contribution Mix</span>
+  The fractional breakdown confirms what the raw totals suggest: business money accounts for a disproportionate share of itemized contributions across committee members. PAC activity concentrates in members with higher overall receipts. Individual contributions — the category most likely to include actual constituents living in the DMV labor market — represent the smallest slice in most profiles. ★ Categorization uses keyword matching on contributor names, with known coverage limitations. The four-view corrected matrix on the <a href="political.html">Political Layer page</a> provides the more rigorous reading.
+</blockquote>
+
+<div class="finding">
+  <span class="label">// FORENSIC FINDING — CH.5</span>
+  The same committee members who have jurisdiction over UI benefit caps and SUI wage bases
+  receive disproportionate business-linked campaign contributions relative to labor.
+  Ben Cline (VA), Dutch Ruppersberger (MD), and Steny Hoyer (MD) show the clearest
+  business-to-labor funding ratios in itemized contributions.
+  This analysis does not prove causation. It documents a pattern.
+  You can draw your own conclusions about why Maryland's wage base hasn't moved since 1992.
+</div>
+
+<!-- Fig 5.5 — Scatter: Constituent Income vs. Per-Employee Gap -->
+<h3 style="margin: 2rem 0 0.6rem; font-size:0.78rem; letter-spacing:0.1em; color:var(--muted); text-transform:uppercase;">Fig 5.5 — Constituent Median Income vs. Per-Employee Trust Fund Gap</h3>
+<div class="callout-plain">Each dot is a lawmaker. The richer their district, the higher the per-employee trust fund gap in their state — the one they're not fixing.</div>
+<div class="chart-block">
+  <img src="figures/26_constituent_income_scatter.png"
+       alt="Fig 5.5 — Scatter: constituent median income vs. per-employee trust fund gap per legislator"
+       style="max-width:100%; border-radius:4px;">
+  <div class="caption">Fig 5.5 — Each point = one DMV legislator. X-axis: constituent median household income (Census ACS 2022 5-year). Y-axis: per-employee annual trust fund gap for their home state. Diamonds = Senators (statewide income), circles = House members (district income). Sources: political_layer_report.json · employer_contribution_gap.json · ACS 2022.</div>
+</div>
+
+<!-- Fig 5.6 — Diverging Bar: Lawmaker Pay vs. UI Benefit Change -->
+<h3 style="margin: 2rem 0 0.6rem; font-size:0.78rem; letter-spacing:0.1em; color:var(--muted); text-transform:uppercase;">Fig 5.6 — Lawmaker Pay vs. UI Benefit Change: 2014–2026</h3>
+<div class="callout-plain">Maryland lawmakers got a +12.5% pay raise. Maryland workers got 0%. The ratio: ∞ to 1. That is not a metaphor — it is the arithmetic.</div>
+<div class="chart-block">
+  <img src="figures/27_lawmaker_pay_diverging.png"
+       alt="Fig 5.6 — Diverging grouped bar: lawmaker pay % change vs. UI benefit % change 2014–2026"
+       style="max-width:100%; border-radius:4px;">
+  <div class="caption">Fig 5.6 — Grouped bars per legislative body: lime = their salary change; colored = UI max benefit change (2014–2026). MD: +12.5% pay / 0% benefit. VA: +183% pay / +13.8% benefit (includes SB1056). DC: +15% pay / +23.7% benefit (CPI-linked by statute). Sources: MD Compensation Commission 2026 · WSET (VA legislative pay raise 2026) · DC Code §1-611.09 · CRS RL30064 · State DOL UI benefit schedules.</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- INTERACTIVE CHARTS -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<h2 id="interactive-charts">Interactive Charts — Explore the Data Yourself</h2>
+
+<div class="callout-plain">All 11 charts are available as interactive Plotly figures — hover to inspect individual data points, zoom in on specific years, or download a PNG directly from the chart toolbar.</div>
+
+<div style="margin-bottom:1.5rem;">
+  <button id="itoggle-btn" onclick="toggleInteractiveSection()"
+    style="background:var(--bg3); color:var(--lime); border:1px solid var(--border); padding:0.6rem 1.4rem; font-family:var(--mono); font-size:0.88rem; cursor:pointer; border-radius:3px; letter-spacing:0.05em;">
+    ▼ Hide Interactive Charts
+  </button>
+  <span style="color:var(--muted); font-size:0.82rem; margin-left:1rem;">Plotly HTML — rendered in-page via iframe</span>
+</div>
+
+<div id="interactive-charts-section" style="display:block">
+
+  <h3 style="margin:1.5rem 0 0.6rem; font-size:0.78rem; letter-spacing:0.1em; color:var(--muted); text-transform:uppercase;">Worker Benefit Analysis (Figures 1–4)</h3>
+
+  <div class="card">
+    <div style="border:1px solid var(--border); border-radius:3px; overflow:hidden;">
+      <iframe src="interactive/fig01_bai.html" width="100%" height="500" frameborder="0" loading="lazy"
+        title="BAI Decay Trajectory — Interactive Plotly"></iframe>
+    </div>
+    <div class="caption">Figure 1 (Interactive) — BAI Decay Trajectory 2010–2026 across MD / VA / DC</div>
+  </div>
+
+  <div class="card">
+    <div style="border:1px solid var(--border); border-radius:3px; overflow:hidden;">
+      <iframe src="interactive/fig02_wbi.html" width="100%" height="500" frameborder="0" loading="lazy"
+        title="WBI Stagnation — Interactive Plotly"></iframe>
+    </div>
+    <div class="caption">Figure 2 (Interactive) — WBI: taxable wage base / avg annual wage (frozen since 1992)</div>
+  </div>
+
+  <div class="card">
+    <div style="border:1px solid var(--border); border-radius:3px; overflow:hidden;">
+      <iframe src="interactive/fig03_mipi.html" width="100%" height="500" frameborder="0" loading="lazy"
+        title="MIPI Clawback — Interactive Plotly"></iframe>
+    </div>
+    <div class="caption">Figure 3 (Interactive) — MIPI: multi-income penalty clawback severity by jurisdiction</div>
+  </div>
+
+  <div class="card">
+    <div style="border:1px solid var(--border); border-radius:3px; overflow:hidden;">
+      <iframe src="interactive/fig04_housing.html" width="100%" height="500" frameborder="0" loading="lazy"
+        title="Housing vs WBA Gap — Interactive Plotly"></iframe>
+    </div>
+    <div class="caption">Figure 4 (Interactive) — Housing Gap: weekly housing cost vs. maximum weekly benefit</div>
+  </div>
+
+  <h3 style="margin:1.5rem 0 0.6rem; font-size:0.78rem; letter-spacing:0.1em; color:var(--muted); text-transform:uppercase;">Trust Fund Shortfall (Figures 5–8)</h3>
+
+  <div class="card">
+    <div style="border:1px solid var(--border); border-radius:3px; overflow:hidden;">
+      <iframe src="interactive/fig05_employer_per_emp.html" width="100%" height="500" frameborder="0" loading="lazy"
+        title="Per-Employee Gap — Interactive Plotly"></iframe>
+    </div>
+    <div class="caption">Figure 5 (Interactive) — Per-employee structural underpayment ($/worker/year)</div>
+  </div>
+
+  <div class="card">
+    <div style="border:1px solid var(--border); border-radius:3px; overflow:hidden;">
+      <iframe src="interactive/fig06_employer_aggregate.html" width="100%" height="500" frameborder="0" loading="lazy"
+        title="Aggregate Gap — Interactive Plotly"></iframe>
+    </div>
+    <div class="caption">Figure 6 (Interactive) — Annual aggregate trust fund shortfall by state ($M)</div>
+  </div>
+
+  <div class="card">
+    <div style="border:1px solid var(--border); border-radius:3px; overflow:hidden;">
+      <iframe src="interactive/fig07_wage_base.html" width="100%" height="500" frameborder="0" loading="lazy"
+        title="Statutory vs Expected Wage Base — Interactive Plotly"></iframe>
+    </div>
+    <div class="caption">Figure 7 (Interactive) — Statutory (frozen) vs. wage-indexed expected taxable wage base</div>
+  </div>
+
+  <div class="card">
+    <div style="border:1px solid var(--border); border-radius:3px; overflow:hidden;">
+      <iframe src="interactive/fig08_rvi.html" width="100%" height="500" frameborder="0" loading="lazy"
+        title="Real Value Index — Interactive Plotly"></iframe>
+    </div>
+    <div class="caption">Figure 8 (Interactive) — Real Value Index: frozen nominal benefit vs. inflation-adjusted 2026 value</div>
+  </div>
+
+  <h3 style="margin:1.5rem 0 0.6rem; font-size:0.78rem; letter-spacing:0.1em; color:var(--muted); text-transform:uppercase;">Campaign Finance — FEC (Figures 11–13)</h3>
+
+  <div class="card">
+    <div style="border:1px solid var(--border); border-radius:3px; overflow:hidden;">
+      <iframe src="interactive/fig11_fec_totals.html" width="100%" height="500" frameborder="0" loading="lazy"
+        title="FEC Total Receipts — Interactive Plotly"></iframe>
+    </div>
+    <div class="caption">Figure 11 (Interactive) — FEC total receipts by UI committee member, 2024 cycle</div>
+  </div>
+
+  <div class="card">
+    <div style="border:1px solid var(--border); border-radius:3px; overflow:hidden;">
+      <iframe src="interactive/fig12_fec_biz_labor.html" width="100%" height="500" frameborder="0" loading="lazy"
+        title="FEC Business vs Labor — Interactive Plotly"></iframe>
+    </div>
+    <div class="caption">Figure 12 (Interactive) — Business vs. labor itemized contributions by member</div>
+  </div>
+
+  <div class="card">
+    <div style="border:1px solid var(--border); border-radius:3px; overflow:hidden;">
+      <iframe src="interactive/fig13_fec_mix.html" width="100%" height="500" frameborder="0" loading="lazy"
+        title="FEC Contribution Mix — Interactive Plotly"></iframe>
+    </div>
+    <div class="caption">Figure 13 (Interactive) — Contribution source mix (100% stacked horizontal bar), 2024 cycle</div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- CHART INVENTORY -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<h2 id="chart-inventory">Chart Inventory — All 27 Visualizations</h2>
+<div class="callout-plain">Every chart in this audit mapped to its format and chapter. Static PNGs render inline in each chapter. Interactive Plotly versions load in the section above. Phase 7 adds 12 new chart types including slope, Gantt, waterfall, heatmap, radar, small multiples, dual-axis, and gauge visualizations.</div>
+<div class="card" style="padding:0;">
+  <div style="overflow-x:auto;">
+  <table class="chart-matrix">
+    <thead>
+      <tr>
+        <th style="width:3.5rem;">Fig</th>
+        <th>Title</th>
+        <th>Chapter</th>
+        <th>Chart Type</th>
+        <th>Static PNG</th>
+        <th>Interactive</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="fig-num">1.1</td><td>BAI Decay Trajectory</td><td>Ch.1 — Worker Insolvency</td><td>Multi-line</td><td class="tick">✓ 01_bai_decay_trajectory.png</td><td class="tick">✓ fig01_bai.html</td></tr>
+      <tr><td class="fig-num">1.2</td><td>Real Value Index (RVI)</td><td>Ch.1 — Worker Insolvency</td><td>Grouped bar</td><td class="tick">✓ 08_real_value_index.png</td><td class="tick">✓ fig08_rvi.html</td></tr>
+      <tr><td class="fig-num">1.3</td><td>Living Wage Coverage Collapse</td><td>Ch.1 — Worker Insolvency</td><td>Slope chart</td><td class="tick">✓ 16_slope_coverage_collapse.png</td><td class="cross">— static only</td></tr>
+      <tr><td class="fig-num">1.4</td><td>Benefit Adequacy Gauges</td><td>Ch.1 — Worker Insolvency</td><td>Gauge panel</td><td class="tick">✓ 22_bai_gauge.png</td><td class="cross">— static only</td></tr>
+      <tr><td class="fig-num">2.1</td><td>WBI Stagnation</td><td>Ch.2 — Corporate Tax Escape</td><td>Dual-line / area</td><td class="tick">✓ 02_wbi_stagnation.png</td><td class="tick">✓ fig02_wbi.html</td></tr>
+      <tr><td class="fig-num">2.2</td><td>SUI Effective Tax Rate Decline</td><td>Ch.2 — Corporate Tax Escape</td><td>Dot-connected line</td><td class="tick">✓ 23_sui_rate_decline.png</td><td class="cross">— static only</td></tr>
+      <tr><td class="fig-num">2.3</td><td>Policy Freeze Timeline</td><td>Ch.2 — Corporate Tax Escape</td><td>Gantt / timeline</td><td class="tick">✓ 17_policy_freeze_timeline.png</td><td class="cross">— static only</td></tr>
+      <tr><td class="fig-num">3.1</td><td>MIPI Clawback</td><td>Ch.3 — Poverty Trap</td><td>Horizontal bar</td><td class="tick">✓ 03_mipi_clawback.png</td><td class="tick">✓ fig03_mipi.html</td></tr>
+      <tr><td class="fig-num">3.2</td><td>Housing vs. WBA Gap</td><td>Ch.3 — Poverty Trap</td><td>Diverging line</td><td class="tick">✓ 04_housing_vs_wba_gap.png</td><td class="tick">✓ fig04_housing.html</td></tr>
+      <tr><td class="fig-num">3B.1</td><td>COL-BAI Comparison</td><td>Ch.3B — Real Cost Gap</td><td>Composite 3-panel</td><td class="tick">✓ 14_col_bai_comparison.png</td><td class="cross">— static only</td></tr>
+      <tr><td class="fig-num">3B.2</td><td>Expense Category Matrix</td><td>Ch.3B — Real Cost Gap</td><td>Stacked horizontal bar</td><td class="tick">✓ 15_expense_matrix.png</td><td class="tick">✓ fig14_expense_matrix.html</td></tr>
+      <tr><td class="fig-num">3B.3</td><td>Waterfall — Expense Drain</td><td>Ch.3B — Real Cost Gap</td><td>Waterfall / cascade</td><td class="tick">✓ 25_waterfall_expense_drain.png</td><td class="cross">— static only</td></tr>
+      <tr><td class="fig-num">3B.5</td><td>Benefit Adequacy Heatmap</td><td>Ch.3B — Real Cost Gap</td><td>Color heatmap</td><td class="tick">✓ 19_adequacy_heatmap.png</td><td class="cross">— static only</td></tr>
+      <tr><td class="fig-num">4.1</td><td>Per-Employee Underpayment</td><td>Ch.4 — Trust Fund</td><td>Bar chart</td><td class="tick">✓ 05_employer_per_employee_gap.png</td><td class="tick">✓ fig05_employer_per_emp.html</td></tr>
+      <tr><td class="fig-num">4.2</td><td>Aggregate Trust Fund Gap</td><td>Ch.4 — Trust Fund</td><td>Bar chart</td><td class="tick">✓ 06_employer_aggregate_gap.png</td><td class="tick">✓ fig06_employer_aggregate.html</td></tr>
+      <tr><td class="fig-num">4.3</td><td>Statutory vs. Expected Wage Base</td><td>Ch.4 — Trust Fund</td><td>Grouped bar</td><td class="tick">✓ 07_statutory_vs_expected_wage_base.png</td><td class="tick">✓ fig07_wage_base.html</td></tr>
+      <tr><td class="fig-num">4.4</td><td>SUI Rate × Wage Base Dual-Erosion</td><td>Ch.4 — Trust Fund</td><td>Dual-axis (twinx)</td><td class="tick">✓ 24_sui_wagbase_dual.png</td><td class="cross">— static only</td></tr>
+      <tr><td class="fig-num">5.1</td><td>Spending Accountability Matrix</td><td>Ch.5 — Who Funds the Freeze</td><td>Scatter</td><td class="tick">✓ 10_spending_accountability.png</td><td class="cross">— static only</td></tr>
+      <tr><td class="fig-num">5.2</td><td>FEC Total Receipts</td><td>Ch.5 — Who Funds the Freeze</td><td>Horizontal bar</td><td class="tick">✓ 11_fec_total_receipts.png</td><td class="tick">✓ fig11_fec_totals.html</td></tr>
+      <tr><td class="fig-num">5.3</td><td>FEC Business vs. Labor</td><td>Ch.5 — Who Funds the Freeze</td><td>Grouped bar</td><td class="tick">✓ 12_fec_business_vs_labor.png</td><td class="tick">✓ fig12_fec_biz_labor.html</td></tr>
+      <tr><td class="fig-num">5.4</td><td>FEC Contribution Mix</td><td>Ch.5 — Who Funds the Freeze</td><td>100% stacked bar</td><td class="tick">✓ 13_fec_contribution_mix.png</td><td class="tick">✓ fig13_fec_mix.html</td></tr>
+      <tr><td class="fig-num">5.5</td><td>Constituent Income vs. Trust Fund Gap</td><td>Ch.5 — Who Funds the Freeze</td><td>Scatter</td><td class="tick">✓ 26_constituent_income_scatter.png</td><td class="cross">— static only</td></tr>
+      <tr><td class="fig-num">5.6</td><td>Lawmaker Pay vs. UI Benefit Change</td><td>Ch.5 — Who Funds the Freeze</td><td>Diverging grouped bar</td><td class="tick">✓ 27_lawmaker_pay_diverging.png</td><td class="cross">— static only</td></tr>
+      <tr><td class="fig-num">6.1</td><td>Unemployment Context</td><td>Ch.6 — Human Scale</td><td>Dual-panel line+bar</td><td class="tick">✓ 09_unemployment_context.png</td><td class="cross">— static only</td></tr>
+      <tr><td class="fig-num">A.1</td><td>Multi-Index Severity Radar</td><td>Appendix — Summary</td><td>Radar / spider</td><td class="tick">✓ 20_radar_severity.png</td><td class="cross">— static only</td></tr>
+      <tr><td class="fig-num">A.2</td><td>All Metrics Small Multiples Grid</td><td>Appendix — Summary</td><td>Small multiples (9-panel)</td><td class="tick">✓ 21_small_multiples.png</td><td class="cross">— static only</td></tr>
+      <tr><td class="fig-num">—</td><td>DMV County Unemployment Map</td><td>Geographic Distribution</td><td>Choropleth (Folium)</td><td class="cross">— interactive only</td><td class="tick">✓ dmv_counties.html</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<!-- ── LAWMAKER SALARY VS. UI BENEFIT ───────────────────────── -->
+<h2 id="lawmakers" style="margin-top:2.5rem;">The Lawmakers Who Set Your Benefits — And Their Own Raises</h2>
+<div class="callout-plain">Maryland legislators gave themselves $6,306 in raises between 2022 and 2026. The UI benefit cap Maryland workers depend on? Same $430 it was in 2014. Virginia's legislature voted itself a 183% raise — $17,640 to $50,000 — the same year it gave claimants 13.8%. This is not hypocrisy. This is policy.</div>
+
+<div class="card" style="padding:0;">
+  <div style="overflow-x:auto; padding:1.4rem;">
+  <table class="lawmaker-table">
+    <thead>
+      <tr>
+        <th>Body</th>
+        <th>Their Pay Change (2014–2026)</th>
+        <th>UI Max WBA Change (2014–2026)</th>
+        <th>Ratio</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>MD General Assembly</strong><br><span style="color:var(--muted);font-size:0.8rem;">Sets Maryland's $430 max WBA</span></td>
+        <td class="pos">+$6,306 (+12.5%)<br><span style="color:var(--muted);font-size:0.8rem;">Via auto Compensation Commission — no floor vote needed</span></td>
+        <td class="zero">+$0 (0%)<br><span style="color:var(--muted);font-size:0.8rem;">Frozen 12 years — same $430 since 2014</span></td>
+        <td class="ratio">∞ : 1</td>
+      </tr>
+      <tr>
+        <td><strong>VA General Assembly</strong><br><span style="color:var(--muted);font-size:0.8rem;">Sets Virginia's max WBA — same session as SB 1056</span></td>
+        <td class="pos">+$32,360 (+183%)<br><span style="color:var(--muted);font-size:0.78rem;">$17,640 → $50,000 proposed; passed both chambers 2026</span></td>
+        <td class="pos" style="color:var(--gold)">+$52 (+13.8%)<br><span style="color:var(--muted);font-size:0.78rem;">$378 → $430 via SB 1056, first since 2014</span></td>
+        <td class="ratio">13 : 1</td>
+      </tr>
+      <tr>
+        <td><strong>DC Council</strong><br><span style="color:var(--muted);font-size:0.8rem;">Sets DC's $444 max WBA — been below threshold since 2010</span></td>
+        <td class="pos">+CPI auto (~+15%)<br><span style="color:var(--muted);font-size:0.78rem;">$115K/yr, auto CPI-linked per DC Code §1-611.09</span></td>
+        <td class="pos" style="color:var(--gold)">+$85 (+23.7%)<br><span style="color:var(--muted);font-size:0.78rem;">$359 → $444 — highest rate of increase, still below threshold</span></td>
+        <td class="ratio">0.6 : 1</td>
+      </tr>
+      <tr>
+        <td><strong>U.S. Congress</strong><br><span style="color:var(--muted);font-size:0.8rem;">7 members with UI committee jurisdiction analyzed</span></td>
+        <td class="zero">$0 (0%)<br><span style="color:var(--muted);font-size:0.78rem;">$174K frozen since 2009 — COLA denied 23 times</span></td>
+        <td style="color:var(--muted)">N/A<br><span style="color:var(--muted);font-size:0.78rem;">Federal FUTA floor only — states set benefit caps</span></td>
+        <td class="ratio">—</td>
+      </tr>
+    </tbody>
+  </table>
+  </div><!-- /overflow-x -->
+  <p style="margin-top:0.8rem; padding: 0 1.4rem 1rem; font-size:0.8rem; color:var(--muted);">
+    Sources: <a href="https://mgaleg.maryland.gov/Pubs/Other/2026-Report-of-the-General-Assembly-Compensation-Commission.pdf" target="_blank">MD Compensation Commission 2026</a> ·
+    <a href="https://wset.com/news/local/virginia-senate-democrats-pass-state-budget-add-nearly-300-percent-pay-increase-for-legislators-money-taxes-richmond-republicans-amendments-affordability" target="_blank">WSET — VA legislator pay raise</a> ·
+    <a href="https://code.dccouncil.gov/us/dc/council/code/sections/1-611.09" target="_blank">DC Code §1-611.09</a> ·
+    <a href="https://www.congress.gov/crs-product/RL30064" target="_blank">CRS RL30064 Congressional Salaries</a>
+  </p>
+</div>
+
+<blockquote class="investigative-take">
+  <span class="it-label">// Investigative Take — Lawmaker Pay</span>
+  In 2026, the Virginia General Assembly passed a 183% pay raise for legislators — from $17,640 to $50,000 — the same year it gave UI claimants a $52/week benefit increase, the first since 2014. The raise ratio is 13:1. Maryland legislators used an automatic Compensation Commission mechanism to give themselves four consecutive years of 2–4% raises while leaving the $430 UI cap untouched for 12 years. They did not need to vote on their own raises. They did need to vote on yours. They didn't.
+</blockquote>
+
+<p style="margin-top:1rem; font-size:0.88rem; color:var(--muted);">
+  → <a href="political.html">Full political accountability analysis including conflict of interest matrix →</a>
+</p>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- GLOSSARY -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<h2 id="glossary">Key Terms — Plain English Definitions</h2>
+<div class="card">
+  <dl style="margin:0; line-height:2;">
+    <dt style="color:var(--lime);font-weight:700;">UI (Unemployment Insurance)</dt>
+    <dd>The government program that pays workers a temporary weekly cash benefit after job loss. Funded by employer payroll taxes; administered by states; rates and caps set by state law.</dd>
+
+    <dt style="color:var(--lime);font-weight:700;">WBA — Weekly Benefit Amount</dt>
+    <dd>The maximum dollar amount a state pays an unemployed worker per week. In Maryland and Virginia: $430/week. In DC: $444/week. These caps haven't changed in over a decade.</dd>
+
+    <dt style="color:var(--lime);font-weight:700;">BAI — Benefit Adequacy Index</dt>
+    <dd>Our measure of whether the maximum UI benefit can cover housing. BAI = Max WBA ÷ Weekly Housing Cost (2-bedroom HUD Fair Market Rent). Below 1.0 = the check doesn't cover rent.</dd>
+
+    <dt style="color:var(--lime);font-weight:700;">WBI — Wage Base Index</dt>
+    <dd>The share of average wages that is actually subject to unemployment tax. WBI = Taxable Wage Base ÷ Average Annual Wage. When this falls over time, employers pay a smaller effective tax rate without any vote ever happening.</dd>
+
+    <dt style="color:var(--lime);font-weight:700;">MIPI — Multi-Income Penalty Index</dt>
+    <dd>How aggressively the UI system takes back benefits when you earn side income. Higher score = more punishment for trying to earn while on unemployment.</dd>
+
+    <dt style="color:var(--lime);font-weight:700;">RVI — Real Value Index</dt>
+    <dd>The inflation-adjusted purchasing power of the maximum UI benefit. RVI = Max WBA ÷ CPI adjustment. When RVI falls, the frozen check buys less every year.</dd>
+
+    <dt style="color:var(--lime);font-weight:700;">SUI — State Unemployment Insurance Tax</dt>
+    <dd>The payroll tax employers pay on each worker's wages to fund the unemployment system. The tax is applied only up to the "taxable wage base" — not on full annual salaries.</dd>
+
+    <dt style="color:var(--lime);font-weight:700;">Taxable Wage Base</dt>
+    <dd>The cap on wages subject to SUI tax. Maryland's has been $8,500 since 1992. Employers pay zero SUI tax on anything a worker earns above this cap. As wages grow, the effective tax rate falls — automatically, without a vote.</dd>
+
+    <dt style="color:var(--lime);font-weight:700;">FMR — Fair Market Rent</dt>
+    <dd>HUD's published estimate of the cost to rent a modest apartment in a given metro area. Used here as the housing cost benchmark in BAI calculations. 2-bedroom FMR for the DC metro area: ~$2,250/month ($520/week).</dd>
+
+    <dt style="color:var(--lime);font-weight:700;">Covered Employment</dt>
+    <dd>Workers in positions subject to unemployment insurance taxation. The denominator used to scale per-worker gaps into regional trust fund totals.</dd>
+
+    <dt style="color:var(--lime);font-weight:700;">Wage Replacement Rate</dt>
+    <dd>The percentage of a worker's average wages that the maximum UI benefit replaces. DC: 20.5% — meaning a maximum benefit covers barely one-fifth of what the average DC worker earned. Virginia: 32.9%. Maryland: 31.1%.</dd>
+
+    <dt style="color:var(--lime);font-weight:700;">Disregard Threshold</dt>
+    <dd>The amount you can earn from work while still collecting full UI benefits. Earnings above this threshold are partially clawed back from your check. The MIPI measures how punishing this clawback is.</dd>
+
+    <dt style="color:var(--lime);font-weight:700;">Trust Fund</dt>
+    <dd>The state-held reserve of SUI tax revenue used to pay unemployment benefits. When the taxable wage base is frozen and wages grow, less money flows into the fund — creating a structural shortfall even without a recession.</dd>
+
+    <dt style="color:var(--lime);font-weight:700;">FEC — Federal Election Commission</dt>
+    <dd>The federal agency that regulates campaign finance and publishes all donor and spending data. All contributions to federal candidates are publicly reported.</dd>
+
+    <dt style="color:var(--lime);font-weight:700;">PAC — Political Action Committee</dt>
+    <dd>An organization that pools contributions from businesses, unions, or individuals and donates collectively to candidates. "Business PAC" money flows from corporate trade associations and employer groups. "Labor PAC" money flows from unions.</dd>
+
+    <dt style="color:var(--lime);font-weight:700;">Schedule A</dt>
+    <dd>The FEC form that itemizes individual contributions of $200 or more, including the donor's name, employer, and occupation. This is how we categorized business vs. labor money.</dd>
+
+    <dt style="color:var(--lime);font-weight:700;">BLS — Bureau of Labor Statistics</dt>
+    <dd>The federal agency that publishes wage, employment, and inflation data. Source for QCEW wage data, LAUS county unemployment rates, and CPI inflation indexes.</dd>
+
+    <dt style="color:var(--lime);font-weight:700;">QCEW — Quarterly Census of Employment and Wages</dt>
+    <dd>BLS dataset tracking wages and employment by industry and geography, derived from state unemployment insurance records. Used here for average annual wage figures.</dd>
+
+    <dt style="color:var(--lime);font-weight:700;">LAUS — Local Area Unemployment Statistics</dt>
+    <dd>The BLS program that produces monthly unemployment rates at the state, county, and metro level. Source for the unemployment rate data in the context figures.</dd>
+
+    <dt style="color:var(--lime);font-weight:700;">CPI-U — Consumer Price Index for All Urban Consumers</dt>
+    <dd>The BLS measure of inflation — how much prices for a basket of goods and services have risen over time. Used here to adjust nominal benefit values to constant 2026 dollars.</dd>
+
+    <dt style="color:var(--lime);font-weight:700;">HUD — U.S. Department of Housing and Urban Development</dt>
+    <dd>Federal agency that sets annual Fair Market Rents used as the housing cost benchmark in this audit.</dd>
+
+    <dt style="color:var(--lime);font-weight:700;">DMV Region</dt>
+    <dd>DC, Maryland, and Virginia — the three jurisdictions analyzed in this audit. The term is borrowed from the regional identity of the Washington metropolitan area.</dd>
+  </dl>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- SOURCES & CITATIONS -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- APPENDIX — SUMMARY FIGURES -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<h2 id="appendix">Appendix — Cross-Chapter Summary</h2>
+
+<div class="callout-plain">Two summary visualizations that synthesize all five chapters in one view — the severity radar and the 3×3 small multiples grid covering every metric across every jurisdiction and year.</div>
+
+<!-- Fig A.1 — Radar/Spider: Multi-Index Severity -->
+<h3 style="margin: 1.5rem 0 0.6rem; font-size:0.78rem; letter-spacing:0.1em; color:var(--muted); text-transform:uppercase;">Fig A.1 — Multi-Index Severity Radar: 2026 vs. 2010 Ghost</h3>
+<div class="callout-plain">A smaller polygon means worse performance across every dimension. DC's polygon shrinks in every direction. The 2010 ghost (dotted) shows how far each state has fallen.</div>
+<div class="chart-block">
+  <img src="figures/20_radar_severity.png"
+       alt="Fig A.1 — Radar/spider chart: multi-index severity profile DC/MD/VA, 2026 vs 2010 ghost"
+       style="max-width:100%; border-radius:4px;">
+  <div class="caption">Fig A.1 — Multi-index severity radar. Five axes (BAI, COL-BAI, WBI wage-base%, Living Wage Coverage%, SUI effective rate), normalized to 0–1 scale. Solid polygon = 2026; dotted ghost = 2010. Larger polygon = stronger performance. Red dashed ring = ~50% of normalized range (failure threshold zone). Sources: col_bai_results.json · sui_rates.json · dmv_macro_baselines.csv.</div>
+</div>
+
+<!-- Fig A.2 — Small Multiples: All Metrics 3×3 Grid -->
+<h3 style="margin: 2rem 0 0.6rem; font-size:0.78rem; letter-spacing:0.1em; color:var(--muted); text-transform:uppercase;">Fig A.2 — All Key Metrics: Small Multiples Grid (Jurisdiction × Year)</h3>
+<div class="callout-plain">Every datapoint in this audit — nine jurisdiction-year combinations — in one view. Each cell shows a mini bar chart of BAI, COL-BAI, Living Wage Coverage, and Living Wage Gap. Red labels = below threshold.</div>
+<div class="chart-block">
+  <img src="figures/21_small_multiples.png"
+       alt="Fig A.2 — Small multiples 3×3 grid: rows = DC/MD/VA, cols = 2010/2018/2026"
+       style="max-width:100%; border-radius:4px;">
+  <div class="caption">Fig A.2 — Small multiples grid (3 rows = jurisdictions, 3 cols = anchor years). Each cell: mini bar chart of BAI, COL-BAI, Living Wage Coverage %, and Living Wage Gap. Red dashed line = failure threshold. Values labeled above each bar in red (below threshold) or white (above). Source: col_bai_results.json · MIT Living Wage Calculator 2024.</div>
+</div>
+
+<blockquote class="investigative-take">
+  <span class="it-label">// Cross-Chapter Synthesis</span>
+  The radar tells you the shape of failure. The small multiples tell you when it started. In 2010, Maryland had a defensible BAI — above 1.4. By 2026, it's below 1.0. DC was already failing in 2010 and has only gotten worse. Virginia's partial correction via SB1056 shows up in the 2026 column — but its living wage coverage is still only 50%, and the COL-BAI sits at 0.989, barely below the survival line. All three jurisdictions are in active crisis by the metric that matters: does the check cover the life it's supposed to sustain? The answer, across every anchor year, every jurisdiction, and every methodology used in this audit, is: less and less.
+</blockquote>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<h2 id="sources">Data Sources &amp; Citations</h2>
+
+<div class="card" style="padding:0;">
+  <div style="overflow-x:auto; padding:1.4rem;">
+  <table class="cite-table">
+    <thead>
+      <tr>
+        <th>Source</th>
+        <th>Data Used</th>
+        <th>Status</th>
+        <th>Link</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>BLS QCEW</strong> — Bureau of Labor Statistics, Quarterly Census of Employment and Wages</td>
+        <td>Average annual wages, covered employment (2024 annual avg)</td>
+        <td class="status-ok">✅ LIVE</td>
+        <td><a href="https://www.bls.gov/cew/" target="_blank">bls.gov/cew</a></td>
+      </tr>
+      <tr>
+        <td><strong>USDOL / State DOL Statutes</strong></td>
+        <td>SUI taxable wage bases, maximum weekly benefits, disregard thresholds</td>
+        <td class="status-ok">✅ VERIFIED</td>
+        <td><a href="https://www.dol.gov/agencies/eta/unemployment-insurance" target="_blank">dol.gov/eta/ui</a></td>
+      </tr>
+      <tr>
+        <td><strong>DOL UI Financial Data</strong></td>
+        <td>Historical average effective SUI tax rates (2010, 2018, 2026) by state</td>
+        <td class="status-ok">✅ VERIFIED</td>
+        <td><a href="https://oui.doleta.gov/unemploy/hb394.asp" target="_blank">oui.doleta.gov</a></td>
+      </tr>
+      <tr>
+        <td><strong>HUD Fair Market Rents</strong></td>
+        <td>Annual FMR by metro area → weekly housing cost proxies</td>
+        <td class="status-ok">✅ VERIFIED</td>
+        <td><a href="https://www.huduser.gov/portal/datasets/fmr.html" target="_blank">huduser.gov/fmr</a></td>
+      </tr>
+      <tr>
+        <td><strong>FEC Open API (v1)</strong></td>
+        <td>Campaign receipts, committee totals, Schedule A itemized contributions — 2024 cycle</td>
+        <td class="status-ok">✅ LIVE</td>
+        <td><a href="https://api.open.fec.gov/developers/" target="_blank">api.open.fec.gov</a></td>
+      </tr>
+      <tr>
+        <td><strong>Census ACS 2022</strong></td>
+        <td>Median household income by congressional district</td>
+        <td class="status-ok">✅ LIVE</td>
+        <td><a href="https://api.census.gov/data.html" target="_blank">api.census.gov</a></td>
+      </tr>
+      <tr>
+        <td><strong>Congress.gov</strong></td>
+        <td>Committee assignments, member metadata — 119th Congress (2025–2027)</td>
+        <td class="status-warn">⚠️ RATE-LIMITED</td>
+        <td><a href="https://api.congress.gov/" target="_blank">api.congress.gov</a></td>
+      </tr>
+      <tr>
+        <td><strong>BLS LAUS</strong> — Local Area Unemployment Statistics</td>
+        <td>BAI choropleth by county — Max WBA ÷ HUD FMR, housing gap, replacement rate, WBI, per-worker SUI gap (2026)</td>
+        <td class="status-ok">✅ LIVE</td>
+        <td><a href="https://www.bls.gov/lau/" target="_blank">bls.gov/lau</a></td>
+      </tr>
+      <tr>
+        <td><strong>USASpending.gov</strong></td>
+        <td>Federal UI grants by state (CFDA 17.225) — spending accountability analysis</td>
+        <td class="status-ok">✅ LIVE</td>
+        <td><a href="https://www.usaspending.gov/" target="_blank">usaspending.gov</a></td>
+      </tr>
+      <tr>
+        <td><strong>FRED (St. Louis Fed)</strong></td>
+        <td>CPI-U, DC metro CPI (CUURA311SA0), PCE — independent inflation cross-validation</td>
+        <td class="status-ok">✅ LIVE</td>
+        <td><a href="https://fred.stlouisfed.org/" target="_blank">fred.stlouisfed.org</a></td>
+      </tr>
+      <tr>
+        <td><strong>OpenSecrets</strong></td>
+        <td>Industry contribution codes, member net worth</td>
+        <td class="status-fail">❌ BLOCKED</td>
+        <td><a href="https://www.opensecrets.org/api" target="_blank">opensecrets.org/api</a></td>
+      </tr>
+    </tbody>
+  </table>
+  </div><!-- /overflow-x -->
+
+  <p style="padding: 0 1.4rem 1rem; margin-top:0.5rem; font-size:0.85rem; color:var(--muted);">
+    All data sources are public record. No proprietary or restricted datasets were used.
+    Every figure in this audit is reproducible from the source code at
+    <a href="https://github.com/thedatavigilante/UI_INDEX" target="_blank">github.com/thedatavigilante/UI_INDEX</a>.
+    See <a href="DATA_CATALOG.md">DATA_CATALOG.md</a> for full file lineage and metadata provenance.
+  </p>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- METHODOLOGY LINK -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<h2 id="methodology">Methodology &amp; Data Transparency</h2>
+<div class="card">
+  <p>All index formulas, data validation results (✅/⚠️ against live sources), housing cost methodology notes, known limitations, and full citation provenance are documented on the dedicated methodology page.</p>
+  <p style="margin-top:0.8rem;">
+    <a href="methodology.html" style="font-family:var(--mono); font-size:0.9rem;">→ View Full Methodology &amp; Data Validation</a>
+  </p>
+  <div style="margin-top:1rem; padding:0.8rem 1rem; background:var(--bg2); border-radius:4px; border:1px solid var(--border);">
+    <p style="font-size:0.82rem; color:var(--muted); margin:0;">
+      <strong style="color:var(--fg);">Quick reference — index formulas:</strong><br>
+      <code>BAI</code> = Max WBA ÷ Weekly Housing Cost &nbsp;|&nbsp;
+      <code>WBI</code> = Taxable Wage Base ÷ Avg Annual Wage &nbsp;|&nbsp;
+      <code>MIPI</code> = (Earnings − Disregard) ÷ Max WBA &nbsp;|&nbsp;
+      <code>Housing Gap</code> = Weekly Housing − Max WBA
+    </p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- NOTEBOOKS -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<h2>Go Deeper</h2>
+<div class="card">
+  <p>This is the audit overview. Full analysis, interactive notebooks, and raw data live here:</p>
+  <ul style="margin-top:0.8rem;">
+    <li>🏛️ <a href="political.html">Political Layer — Full Analysis</a> — conflict of interest matrix, B:L ratios, Trone profile, lawmaker salary deep-dive</li>
+    <li>🔬 <a href="methodology.html">Methodology &amp; Data Validation</a> — live-source verified data, formulas, housing cost notes, limitations</li>
+    <li>👤 <a href="about.html">About The Data Vigilante</a> — who built this and why</li>
+    <li>📊 <a href="https://nbviewer.org/github/thedatavigilante/UI_INDEX/blob/main/ui_index_analysis.ipynb" target="_blank">BAI / WBI / MIPI Analysis Notebook (nbviewer)</a> — run the indices yourself</li>
+    <li>🏛️ <a href="https://nbviewer.org/github/thedatavigilante/UI_INDEX/blob/main/political_layer_analysis.ipynb" target="_blank">Political Layer Notebook (nbviewer)</a> — FEC + Census + committee data</li>
+    <li>📁 <a href="https://github.com/thedatavigilante/UI_INDEX" target="_blank">Full Source Code</a> — every script, every data file, MIT licensed</li>
+    <li>🗺️ <a href="maps/dmv_counties.html">County Benefit Adequacy Map</a> — interactive Folium choropleth (BAI), hover over any county for housing gap, replacement rate, WBI, and per-worker SUI gap</li>
+    <li>📈 <a href="https://github.com/thedatavigilante/UI_INDEX/tree/main/notebooks" target="_blank">Analysis Notebooks /notebooks/ (GitHub)</a> — data pipeline, UI index deep-dive, political layer, county GIS</li>
+  </ul>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- BMC FOOTER CALLOUT -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="bmc-section" style="margin-top:2.5rem;">
+  <div class="bmc-text">
+    <strong>☕ If This Made You Mad, Good. Now Help Me Keep Going.</strong>
+    <p>
+      The APIs cost money. The research takes time. And yes, I am currently experiencing
+      the exact policy failure this audit documents — unemployed, watching the BAI in real time.
+      If you found value in this work, a coffee keeps the freeze exposed.
+    </p>
+  </div>
+  <a class="bmc-btn"
+     href="https://buymeacoffee.com/thedatavigilante"
+     target="_blank" rel="noopener">
+    ☕ Buy Me a Coffee
+  </a>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- FOOTER -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<footer>
+  <div class="footer-brand">📊 The Data Vigilante</div>
+  <div class="footer-tagline">The Robin Hood of AI</div>
+  <p style="margin-top:0.8rem;">Sierra Napier, MPA &nbsp;|&nbsp; The Stagnant Safety Net — A Tri-State Forensic Audit</p>
+  <p>Data: BLS QCEW · BLS LAUS · USDOL · DOL UI · HUD FMR · FEC · Census ACS · USASpending.gov · FRED</p>
+  <p>Built in one day using AI (Claude, Anthropic) · Updated: 2026-06-15</p>
+  <p>License: MIT &nbsp;|&nbsp;
+     <a href="https://github.com/thedatavigilante/UI_INDEX" target="_blank">github.com/thedatavigilante/UI_INDEX</a> &nbsp;|&nbsp;
+     <a href="https://www.linkedin.com/in/sierran" target="_blank" rel="noopener">LinkedIn ↗</a> &nbsp;|&nbsp;
+     <a href="https://buymeacoffee.com/thedatavigilante" target="_blank">☕ Support the work</a>
+  </p>
+</footer>
+
+<script>
+function toggleInteractiveSection() {
+  const section = document.getElementById('interactive-charts-section');
+  const btn = document.getElementById('itoggle-btn');
+  const hidden = section.style.display === 'none';
+  section.style.display = hidden ? 'block' : 'none';
+  btn.textContent = hidden ? '▼ Hide Interactive Charts' : '▶ Show Interactive Charts';
+}
+
+function toggleTheme() {
+  const light = document.body.classList.toggle('light');
+  localStorage.setItem('theme', light ? 'light' : 'dark');
+  document.getElementById('theme-toggle').textContent = light ? '☀' : '◑';
+}
+(function() {
+  if (localStorage.getItem('theme') === 'light') {
+    document.body.classList.add('light');
+    const btn = document.getElementById('theme-toggle');
+    if (btn) btn.textContent = '☀';
+  }
+})();
+</script>
+</body>
+</html>

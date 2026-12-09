@@ -84,6 +84,20 @@ jobs:
           python tools/fetch_county_data.py
         continue-on-error: true
 
+      # ── Phase 6A: BLS Metro CPI (COL-BAI context data) ───────────────────────
+      - name: Fetch BLS metro CPI
+        run: |
+          echo "=== BLS Metro Area CPI Series (DC + Baltimore metros) ==="
+          python tools/fetch_bls_metro_cpi.py
+        continue-on-error: true
+
+      # ── Phase 6A: COL-BAI computation ─────────────────────────────────────────
+      - name: Compute COL-BAI and Living Wage metrics
+        run: |
+          echo "=== COL-BAI Engine (BEA RPP + MIT Living Wage) ==="
+          python tools/col_bai_engine.py
+        continue-on-error: true
+
       # ── Phase 7: Regenerate figures (optional, controlled by input) ───────────
       - name: Regenerate static figures
         if: ${{ github.event.inputs.run_figures != 'false' }}
@@ -95,6 +109,17 @@ jobs:
           python tools/generate_fec_charts.py
           python tools/generate_context_figure.py
           python tools/generate_spending_accountability.py
+          python tools/generate_col_bai_figure.py
+          python tools/generate_expense_matrix_figure.py
+          # Phase 7 new chart types (figs 16-27)
+          python tools/generate_slope_chart.py
+          python tools/generate_policy_timeline.py
+          python tools/generate_heatmap.py
+          python tools/generate_waterfall_chart.py
+          python tools/generate_summary_figures.py
+          python tools/generate_sui_charts.py
+          python tools/generate_accountability_charts.py
+          python tools/generate_gauge_chart.py
         continue-on-error: true
 
       # ── Phase 8: Regenerate county map ────────────────────────────────────────
