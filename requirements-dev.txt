@@ -7,5 +7,5 @@ jupyter>=1.1.1,<2
 nbconvert>=7.17.1
 ipykernel>=7.3.0
 folium>=0.20.0
-plotly>=5.18
+plotly>=7.2.0
 streamlit>=1.58.0
